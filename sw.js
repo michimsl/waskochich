@@ -1,6 +1,6 @@
 // Service Worker: macht die App installierbar und offline startbar.
 // Bei Änderungen an der App die Versionsnummer erhöhen.
-const CACHE = 'kochbuch-v41';
+const CACHE = 'kochbuch-v42';
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/logo-symbol.png', './icons/icon-512.png',
   './vendor/supabase.js', './fonts/fonts.css', './fonts/bricolage-grotesque-latin-opsz-normal.woff2', './fonts/figtree-latin-wght-normal.woff2'];
 

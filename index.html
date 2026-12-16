@@ -1278,7 +1278,7 @@ function listHTML(fav) {
   const sub = fav ? 'Gerichte von dir und deinen Leuten, die du nachkochen willst.'
     : abos ? 'Was bei den Leuten auf den Tisch kommt, denen du folgst.'
     : all.length ? `${all.length} ${all.length === 1 ? 'Gericht' : 'Gerichte'}${nAuth > 1 ? ` von ${nAuth} Köch:innen` : ''} – reinschauen, nachkochen, mitreden.`
-    : 'Kochen mit Freunden: Lieblingsgerichte teilen und bei den anderen abschauen.';
+    : 'Lieblingsgerichte teilen und schauen, was bei den anderen auf den Tisch kommt.';
   return `
   <section class="hero">
     <div><h1>${title}</h1><p>${sub}</p></div>
@@ -1431,19 +1431,19 @@ function cookedHTML(r) {
   const days = cookedDays(r.id), last = days[0], t = todayKey();
   const planned = logOf(r.id).filter(x => x.day > t).map(x => x.day).sort()[0];
   const todayDone = last === t;
-  const sub = [days.length > 1 ? `${days.length}× gekocht` : '', planned ? `geplant für ${dayLabel(planned)}` : ''].filter(Boolean).join(' · ') || 'Nur für dich sichtbar';
+  const sub = [days.length > 1 ? `${days.length}× gekocht` : '', planned ? `eingeplant für ${dayLabel(planned)}` : ''].filter(Boolean).join(' · ') || 'Das siehst nur du';
   return `<div class="cooked">
     <span class="ck-ic">${ic('clock')}</span>
-    <button class="ck-t" data-a="cookedSheet" data-id="${esc(r.id)}"><b>${last ? 'Zuletzt gekocht ' + agoDay(last) : 'Noch nicht von dir gekocht'}</b><small>${sub}</small></button>
+    <button class="ck-t" data-a="cookedSheet" data-id="${esc(r.id)}"><b>${last ? 'Zuletzt gekocht: ' + agoDay(last) : 'Noch nicht gekocht'}</b><small>${sub}</small></button>
     <button class="btn sm ${todayDone ? '' : 'dark'}" data-a="cookedToday" data-id="${esc(r.id)}">${todayDone ? ic('check') : ''}Heute gekocht</button>
   </div>`;
 }
 function cookedSheet(rid) {
   const r = findRecipe(rid); if (!r) return;
   const t = todayKey(), rows = logOf(rid).slice().sort((a, b) => b.day.localeCompare(a.day));
-  sheet(`<h2>Wann hast du das gekocht?</h2><p class="lead">„${esc(r.title)}“ – nur du siehst deinen Verlauf.</p>
+  sheet(`<h2>Wann hast du das gekocht?</h2><p class="lead">„${esc(r.title)}“ · Das siehst nur du.</p>
     <form id="ckForm" class="ckadd"><input class="inp" type="date" id="ckDay" value="${t}" max="${t}" required><button class="btn pri" type="submit">${ic('plus')}Eintragen</button></form>
-    ${rows.length ? `<div class="slist" style="margin-top:14px">${rows.map(x => `<div class="sitem"><span class="nm">${esc(dayLabel(x.day))}<small>${x.day > t ? 'geplant im Wochenplan' : x.source === 'plan' ? 'aus dem Wochenplan' : x.source === 'cook' ? 'mit dem Kochmodus' : 'selbst eingetragen'}</small></span>${x.source === 'plan' ? '' : `<button class="btn sm ghost" data-a="cookedDel" data-id="${esc(rid)}" data-day="${esc(x.day)}">Entfernen</button>`}</div>`).join('')}</div>` : `<p class="hint" style="margin-top:12px">Noch keine Einträge. Auch Gerichte aus deinem Wochenplan landen automatisch hier.</p>`}
+    ${rows.length ? `<div class="slist" style="margin-top:14px">${rows.map(x => `<div class="sitem"><span class="nm">${esc(dayLabel(x.day))}<small>${x.day > t ? 'im Wochenplan eingeplant' : x.source === 'plan' ? 'aus dem Wochenplan' : x.source === 'cook' ? 'im Kochmodus' : 'selbst eingetragen'}</small></span>${x.source === 'plan' ? '' : `<button class="btn sm ghost" data-a="cookedDel" data-id="${esc(rid)}" data-day="${esc(x.day)}">Entfernen</button>`}</div>`).join('')}</div>` : `<p class="hint" style="margin-top:12px">Noch keine Einträge. Gerichte aus deinem Wochenplan erscheinen hier automatisch.</p>`}
     <div class="sacts"><button class="btn ghost" data-a="close">Fertig</button></div>`);
   $('#ckForm').onsubmit = async e => { e.preventDefault(); const d = $('#ckDay').value; if (!d || d > t) return; await logCooked(rid, d, 'manual'); cookedSheet(rid); render(); };
 }
@@ -1469,7 +1469,7 @@ function similarRecipes(r, max = 3) {
 function altsHTML(r) {
   const list = similarRecipes(r); if (!list.length) return '';
   const lc = likeCounts();
-  return `<section class="alts"><div class="sec-t">Probier doch mal</div><p class="muted" style="margin:-4px 0 14px">Ähnlich, aber anders – könnte dir auch schmecken.</p>
+  return `<section class="alts"><div class="sec-t">Das könnte dir auch schmecken</div><p class="muted" style="margin:-4px 0 14px">Ähnliche Gerichte – aber nicht dasselbe.</p>
     <div class="grid altgrid">${list.map(x => cardHTML(x, lc)).join('')}</div></section>`;
 }
 
@@ -2084,16 +2084,16 @@ async function loadFeedback() {
 function feedbackSheet(kind = 'idee') {
   const mail = OP.email || 'info@waskochi.ch';
   if (!S.uid || !sb) {
-    sheet(`<h2>Feedback & Ideen</h2><p class="lead">Was fehlt dir, was hakt, was gefällt dir? Ich freu mich über jede Nachricht – so wird die App besser.</p>
+    sheet(`<h2>Feedback & Ideen</h2><p class="lead">Fehlt dir etwas, klappt etwas nicht oder gefällt dir etwas besonders gut? Ich freue mich über jede Nachricht.</p>
       <a class="btn pri" href="${fbMail()}">${ic('msg')}E-Mail an ${esc(mail)}</a>
       <div class="sacts"><button class="btn ghost" data-a="close">Schließen</button></div>`);
     return;
   }
-  sheet(`<h2>Feedback & Ideen</h2><p class="lead">Was fehlt dir, was hakt, was gefällt dir? Ich lese alles selbst und freu mich über jede Nachricht – so wird Was Koch Ich besser. <span class="muted">– Michi</span></p>
+  sheet(`<h2>Feedback & Ideen</h2><p class="lead">Fehlt dir etwas, klappt etwas nicht oder gefällt dir etwas besonders gut? Ich lese jede Nachricht selbst. <span class="muted">– Michi</span></p>
     <form id="fbForm" class="fgrid">
       <div class="fbkinds" role="radiogroup" aria-label="Art">${FB_KINDS.map(([v, l, i]) => `<label class="chip fbk"><input type="radio" name="fbKind" value="${v}" ${v === kind ? 'checked' : ''} class="vh">${ic(i)}${l}</label>`).join('')}</div>
       <label class="f">Deine Nachricht<textarea class="inp" id="fbText" data-mic="text" rows="5" maxlength="3000" required placeholder="z. B. Es wäre toll, wenn man … / Beim Importieren passiert …"></textarea></label>
-      <p class="hint" style="margin:-4px 0 0">Mitgeschickt werden dein Name, die Seite, auf der du gerade bist, und dein Gerätetyp – damit ich Probleme besser nachvollziehen kann.</p>
+      <p class="hint" style="margin:-4px 0 0">Mitgeschickt werden dein Name, die Seite, auf der du gerade bist, und dein Gerätetyp. So kann ich Fehler leichter nachvollziehen.</p>
       <div class="sacts" style="margin-top:4px"><a class="btn ghost" id="fbMail" href="${fbMail()}">Lieber per Mail</a><button class="btn pri" type="submit" id="fbGo">${ic('msg')}Absenden</button></div>
     </form>`);
   addMics($('#layer'));
@@ -2112,7 +2112,7 @@ function feedbackSheet(kind = 'idee') {
     }
     if (S.isOwner) loadFeedback();
     sheet(`<div style="text-align:center;padding:10px 0 4px"><div class="art" style="margin:0 auto 12px;width:64px;height:64px;border-radius:50%;background:var(--herb-soft);color:var(--herb);display:grid;place-items:center">${ic('check')}</div>
-      <h2 style="margin:0 0 6px">Danke dir!</h2><p class="lead" style="margin:0 auto 16px;max-width:340px">Deine Nachricht ist angekommen. Ich schau sie mir an – vielleicht steckt sie ja bald in der App.</p>
+      <h2 style="margin:0 0 6px">Danke!</h2><p class="lead" style="margin:0 auto 16px;max-width:340px">Deine Nachricht ist angekommen. Ich schau sie mir in Ruhe an.</p>
       <button class="btn pri" data-a="close">Schließen</button></div>`);
   };
 }
@@ -2211,44 +2211,44 @@ function tourSteps() {
   const steps = [];
   steps.push({ ill: `<div class="tl-fan">${pics.length ? [0, 1, 2].map(i => `<div>${ph(i)}</div>`).join('') : `<span class="logo"><img src="icons/logo-symbol.png" alt="" width="90" height="90"></span>`}</div>`,
     h: `Willkommen${name ? ', ' + esc(name) : ''}!`,
-    p: `Hier sammelst du deine Lieblingsrezepte und schaust, was deine Freunde kochen. In einer Minute zeigen wir dir, wie alles funktioniert – du kannst jederzeit oben rechts abbrechen.` });
+    p: `Hier sammelst du deine Lieblingsrezepte und siehst, was deine Freunde kochen. In einer Minute zeigen wir dir das Wichtigste. Du kannst die Tour jederzeit oben rechts beenden.` });
   if (!isStandalone()) {
     const how = isIOS()
-      ? `<ol class="tsteps"><li><span class="n">1</span><span>Tippe in Safari auf ${ic('share')} <b>Teilen</b> (je nach Version erst auf <b>„…“</b>).</span></li><li><span class="n">2</span><span>Wähle <b>„Zum Home-Bildschirm“</b> und tippe auf <b>Hinzufügen</b>.</span></li></ol>`
-      : installEvt ? `<p style="margin-top:8px">Ein Tipp genügt – die App landet auf deinem ${isAndroid() ? 'Startbildschirm' : 'Computer'}.</p>`
-      : isAndroid() ? `<ol class="tsteps"><li><span class="n">1</span><span>Tippe oben rechts im Browser auf <b>⋮</b>.</span></li><li><span class="n">2</span><span>Wähle <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b>.</span></li></ol>`
-      : `<p style="margin-top:8px">In Chrome oder Edge: rechts in der Adresszeile auf das <b>Installieren-Symbol</b> klicken. Am Handy geht's über das Teilen- oder ⋮-Menü.</p>`;
+      ? `<ol class="tsteps"><li><span class="n">1</span><span>Tippe in Safari auf ${ic('share')} <b>Teilen</b>. Bei neueren iPhones steckt das hinter <b>„…“</b>.</span></li><li><span class="n">2</span><span>Wähle <b>„Zum Home-Bildschirm“</b> und bestätige mit <b>„Hinzufügen“</b>.</span></li></ol>`
+      : installEvt ? `<p style="margin-top:8px">Ein Tipp auf „Installieren“ reicht.</p>`
+      : isAndroid() ? `<ol class="tsteps"><li><span class="n">1</span><span>Tippe oben rechts im Browser auf <b>⋮</b>.</span></li><li><span class="n">2</span><span>Wähle <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.</span></li></ol>`
+      : `<p style="margin-top:8px">In Chrome oder Edge findest du rechts in der Adressleiste ein <b>Installieren-Symbol</b>. Am Handy geht's über das Teilen- oder ⋮-Menü.</p>`;
     steps.push({ id: 'install', ill: `<div class="tl-phone">${'<span></span>'.repeat(4)}<span class="me"><img src="icons/icon-192.png" alt=""></span>${'<span></span>'.repeat(4)}</div>`,
-      h: 'Hol dir die App auf den Homescreen',
-      p: `So öffnest du Was Koch Ich wie eine richtige App – im Vollbild und mit einem Tipp.${how}`,
-      btn: installEvt ? 'Jetzt installieren' : '' });
+      h: 'Leg dir die App auf den Homescreen',
+      p: `Dann öffnest du Was Koch Ich mit einem Tipp, ganz ohne Browserleiste – wie jede andere App.${how}`,
+      btn: installEvt ? 'Installieren' : '' });
   }
   steps.push({ target: () => vis('#main .people', '#tabbar [data-to=""]', '#dnav [data-to=""]'), ill: `<div class="tl-fan">${[1, 2, 0].map(i => `<div>${ph(i)}</div>`).join('')}</div>`,
     h: 'Was kochen die anderen?',
-    p: `Auf der Startseite siehst du die Rezepte von allen. Tipp oben auf ein Profilbild, um nur die Gerichte dieser Person zu sehen – unter <b>Abos</b> alles von Leuten, denen du folgst. Über die Suche findest du Rezepte – auch nach Zutat – und Personen, denen du folgen kannst.` });
+    p: `Auf der Startseite siehst du die Rezepte aller Mitglieder. Tippst du oben auf ein Profilbild, siehst du nur die Gerichte dieser Person – unter <b>Abos</b> alles von den Leuten, denen du folgst. Die Suche findet Gerichte, Zutaten und Personen.` });
   if (S.canPost) steps.push({ target: () => vis('#tabPlus', '#main .hero [data-a="new"]'),
-    ill: `<div class="tl-opts"><div>${ic('edit')}Selbst eingeben<small>Zutaten, Schritte, Foto</small></div><div>${ic('image')}Foto oder Text<small>Kochbuchseite, Screenshot oder Zettel – die App füllt alles vor</small></div></div>`,
-    h: 'Eigene Rezepte hinzufügen',
-    p: `Tipp auf die <b>Kochmütze</b>. Du kannst ein Rezept selbst eintippen oder einfach eine Kochbuchseite fotografieren, einen Screenshot nehmen oder Text einfügen – Zutaten, Mengen und Schritte werden automatisch erkannt.<span class="tnote">${ic('heart')}<span><b>Fair bleiben:</b> Fremde Rezepte bitte nicht 1:1 übernehmen. Mach dein eigenes Ding draus – mit deinen Mengen, deinen Kniffen, deinen Worten und deinen Fotos.</span></span>` });
+    ill: `<div class="tl-opts"><div>${ic('edit')}Selbst eintippen<small>Zutaten, Schritte, Foto</small></div><div>${ic('image')}Foto oder Text<small>Kochbuch, Screenshot oder Notizzettel</small></div></div>`,
+    h: 'Eigene Rezepte anlegen',
+    p: `Tipp auf die <b>Kochmütze</b>. Du kannst ein Rezept abtippen oder einfach eine Kochbuchseite fotografieren, einen Screenshot machen oder Text einfügen. Zutaten, Mengen und Schritte trägt die App dann selbst ein.<span class="tnote">${ic('heart')}<span><b>Bitte fair bleiben:</b> Übernimm fremde Rezepte nicht eins zu eins. Mach dein eigenes daraus – mit deinen Mengen, deinen Tricks, deinen Worten und deinen Fotos.</span></span>` });
   steps.push({ target: tab('gemerkt'),
     ill: `<div class="tl-rec">${ph(3)}<div><b>${title(3)}</b><div class="chips"><span class="hot">${ic('mark')}Merken</span><span>${ic('users')}4 Portionen</span><span>${ic('clock')}Kochmodus</span></div></div></div>`,
-    h: 'Merken und loskochen',
-    p: `In jedem Rezept kannst du es <b>merken</b> – es landet dann unter „Gemerkt“. Portionen rechnest du mit einem Tipp um, und der <b>Kochmodus</b> führt dich Schritt für Schritt durchs Rezept, mit Timern. Mit <b>„Heute gekocht“</b> siehst du später, wann es das zuletzt gab. Und lass gern ein Foto oder einen Kommentar da.` });
+    h: 'Merken und nachkochen',
+    p: `Mit dem <b>Lesezeichen</b> merkst du dir ein Rezept für später. Die Portionen rechnest du mit einem Tipp um, und der <b>Kochmodus</b> führt dich Schritt für Schritt durchs Rezept, samt Timer. Tippst du auf <b>„Heute gekocht“</b>, weißt du später noch, wann es das zuletzt gab. Und wenn's geschmeckt hat: Lass ein Foto oder einen Kommentar da.` });
   steps.push({ target: tab('woche'),
     ill: `<div class="tl-week">${['Mo', 'Mi', 'Fr'].map((d, i) => `<div><b>${d}</b>${ph(i)}<span>${title(i)}</span></div>`).join('')}</div>`,
     h: 'Die Woche planen',
-    p: `Im Rezept auf das ${ic('cal')} <b>Kalender-Symbol</b> tippen und einen Tag wählen. Im Wochenplan siehst du alles auf einen Blick – und mit einem Tipp kommen alle Zutaten der Woche auf die Einkaufsliste.` });
+    p: `Tipp im Rezept auf das ${ic('cal')} <b>Kalender-Symbol</b> und wähl einen Tag. Im Wochenplan hast du alles im Blick und setzt mit einem Tipp alle Zutaten der Woche auf die Einkaufsliste.` });
   steps.push({ target: tab('einkauf'),
     ill: `<div class="tl-shop"><h4>Obst & Gemüse</h4><div class="ok"><i></i>2 Zwiebeln</div><div><i></i>1 Bund Basilikum</div><h4>Kühlregal</h4><div><i></i>200 g Feta</div></div>`,
-    h: 'Einkaufsliste nach Gängen',
-    p: `Zutaten aus Rezepten landen automatisch auf der Liste – passend zu deinen Portionen und sortiert nach den Gängen im Supermarkt. Im Laden einfach abhaken.` });
+    h: 'Die Einkaufsliste',
+    p: `Zutaten aus einem Rezept kommen mit einem Tipp auf die Liste – passend zur Portionenzahl und sortiert wie die Gänge im Supermarkt. Im Laden hakst du nur noch ab.` });
   if (SOCIAL) steps.push({ target: () => vis('#acctBtn'),
     ill: `<div class="tl-prof">${avatar(S.uid, 'xl')}<div class="row"><span class="hot">${ic('plus')}Folgen</span><span>${ic('share')}Einladen</span></div></div>`,
     h: 'Dein Profil und deine Freunde',
-    p: `Über das Personen-Symbol oben kommst du zu deinem <b>Profil</b>: Profilbild, ein paar Sätze über dich, deine Rezepte. Auf den Profilen der anderen tippst du <b>Folgen</b>.${S.canPost ? ` Unter <b>Freunde einladen</b> schickst du eine Einladung per Mail oder teilst den Link direkt in WhatsApp & Co.` : ''}` });
+    p: `Über dein Bild oben rechts kommst du zu deinem <b>Profil</b>. Dort lädst du ein Foto hoch, schreibst ein paar Sätze über dich und findest alle deine Rezepte. Bei anderen tippst du auf <b>Folgen</b>, dann tauchen ihre Gerichte unter „Abos“ auf.${S.canPost ? ` Mit <b>„Freunde einladen“</b> schickst du eine Einladung per Mail oder teilst den Link, zum Beispiel über WhatsApp.` : ''}` });
   steps.push({ ill: `<div class="tl-done"><img src="icons/logo-symbol.png" alt=""></div>`,
     h: 'Fertig – guten Appetit!',
-    p: `Die App ist noch jung und lebt von euren Ideen. Fehlt dir etwas, hakt etwas oder gefällt dir was besonders? Schreib mir über <b>„Feedback & Ideen“</b> im Konto-Menü oder per Mail an <b>${esc(OP.email || 'info@waskochi.ch')}</b> – ich freu mich drauf. <span class="muted">– Michi</span><span style="display:block;margin-top:8px;font-size:13.5px">Die Tour findest du jederzeit wieder auf deinem Profil und im Konto-Menü.</span>`, last: true, extra: S.uid ? `<button class="btn sm" data-a="feedback">${ic('msg')}Feedback geben</button>` : '' });
+    p: `Was Koch Ich ist noch ganz neu, und ich freue mich über jede Rückmeldung. Fehlt dir etwas, klappt etwas nicht oder gefällt dir etwas besonders gut? Schreib mir über <b>„Feedback & Ideen“</b> im Konto-Menü oder an <b>${esc(OP.email || 'info@waskochi.ch')}</b>. <span class="muted">– Michi</span><span style="display:block;margin-top:8px;font-size:13.5px">Die Tour kannst du jederzeit auf deinem Profil oder im Konto-Menü wiederholen.</span>`, last: true, extra: S.uid ? `<button class="btn sm" data-a="feedback">${ic('msg')}Feedback geben</button>` : '' });
   return steps;
 }
 function startTour() {
@@ -2274,7 +2274,7 @@ function drawTour() {
       <h2 id="tH">${st.h}</h2><p>${st.p}</p>
       <div class="tfoot"><div class="tdots" aria-label="Schritt ${t.i + 1} von ${n}" ${st.extra ? 'style="visibility:hidden;flex-basis:0"' : ''}>${t.steps.map((_, k) => `<i class="${k === t.i ? 'on' : ''}"></i>`).join('')}</div>
         ${t.i && !st.extra ? `<button class="btn ghost sm" data-t="prev" aria-label="Zurück">${ic('left')}</button>` : ''}${st.extra || ''}
-        ${st.btn ? `<button class="btn pri" data-t="install">${ic('plus')}${st.btn}</button><button class="btn sm" data-t="next">Später</button>` : `<button class="btn pri" data-t="next">${st.last ? 'Los geht’s' : t.i ? 'Weiter' : 'Tour starten'}</button>`}
+        ${st.btn ? `<button class="btn pri" data-t="install">${ic('plus')}${st.btn}</button><button class="btn sm" data-t="next">Später</button>` : `<button class="btn pri" data-t="next">${st.last ? 'Los geht’s' : t.i ? 'Weiter' : 'Zeig’s mir'}</button>`}
       </div>
     </div>`;
   const target = st.target && st.target();
@@ -2362,11 +2362,11 @@ async function disablePush() {
 function pushRowHTML() {
   if (!S.isOwner) return '';
   const st = S.push;
-  const sub = st === 'on' ? 'An auf diesem Gerät – bei neuen Rezepten zum Prüfen, Feedback und neuen Mitgliedern'
-    : st === 'denied' ? 'Im Browser blockiert. Erlaube Benachrichtigungen für waskochi.ch in den Einstellungen deines Browsers bzw. Handys.'
-    : st === 'ios-install' ? 'Auf dem iPhone geht das nur, wenn die App auf dem Home-Bildschirm liegt. Öffne sie von dort und schalte es hier ein.'
+  const sub = st === 'on' ? 'Auf diesem Gerät an – bei neuen Rezepten zum Prüfen, Feedback und neuen Mitgliedern'
+    : st === 'denied' ? 'Im Browser blockiert. Erlaube Mitteilungen für waskochi.ch in den Einstellungen deines Browsers oder Handys.'
+    : st === 'ios-install' ? 'Auf dem iPhone klappt das nur, wenn du die App vom Home-Bildschirm aus öffnest. Schalte es dann dort ein.'
     : st === 'unsupported' ? 'Dieser Browser unterstützt keine Push-Nachrichten.'
-    : 'Bekomm eine Nachricht bei neuen Rezepten zum Prüfen, Feedback und neuen Mitgliedern';
+    : 'Lass dich benachrichtigen, wenn ein Rezept geprüft werden muss, Feedback kommt oder sich jemand anmeldet';
   const btn = st === 'on' ? `<button class="btn sm ghost" data-a="pushOff">Ausschalten</button>` : st === 'off' || st === 'unknown' ? `<button class="btn sm pri" data-a="pushOn">${ic('bell')}Einschalten</button>` : '';
   return `<div class="choice pushrow" style="cursor:default"><span class="ic" style="background:var(--lemon-soft,var(--surface2));color:var(--ink)">${ic('bell')}</span><span style="flex:1"><b>Push-Benachrichtigungen</b><small>${sub}</small></span>${btn}</div>`;
 }
@@ -2390,8 +2390,8 @@ function accountSheet() {
       <button class="choice" data-a="nav" data-to="pruefen" style="margin-top:10px"><span class="ic" style="background:var(--accent-soft);color:var(--accent)">${ic('check')}</span><span><b>Prüfen & Einstellungen${(S.review || []).length + fbOpen() ? ` (${(S.review || []).length + fbOpen()})` : ''}</b><small>${[(S.review || []).length ? 'Neue Rezepte warten auf deine Freigabe' : '', fbOpen() ? `${fbOpen()} neues Feedback` : ''].filter(Boolean).join(' · ') || 'Nichts offen'} · Prüfung ${S.pruefen ? 'an' : 'aus'}${S.kiRegeln ? ' · eigene KI-Regeln' : ''}</small></span></button>
       ${people.length ? `<div class="subh"><span>Köch:innen (${people.length})</span></div><div class="slist">${people.slice(0, 200).map(p => row(p, p.role === 'blocked' ? `<button class="btn sm" data-a="approve" data-id="${esc(p.id)}">Entsperren</button>` : p.role === 'admin' ? '' : `<button class="btn sm ghost danger" data-a="block" data-id="${esc(p.id)}">Sperren</button>`)).join('')}</div>` : ''}` : ''}
     ${pushRowHTML()}
-    <button class="choice" data-a="feedback" style="margin-top:10px"><span class="ic" style="background:var(--herb-soft);color:var(--herb)">${ic('msg')}</span><span><b>Feedback & Ideen</b><small>Was fehlt, was hakt, was gefällt? Schreib mir – so wird die App besser.</small></span></button>
-    <button class="choice" data-a="tour"><span class="ic" style="background:var(--lemon-soft,var(--surface2));color:var(--ink)">${ic('spark')}</span><span><b>App-Tour ansehen</b><small>Alle Funktionen nochmal kurz erklärt – auch: App auf den Homescreen holen</small></span></button>
+    <button class="choice" data-a="feedback" style="margin-top:10px"><span class="ic" style="background:var(--herb-soft);color:var(--herb)">${ic('msg')}</span><span><b>Feedback & Ideen</b><small>Sag mir, was fehlt oder nicht klappt</small></span></button>
+    <button class="choice" data-a="tour"><span class="ic" style="background:var(--lemon-soft,var(--surface2));color:var(--ink)">${ic('spark')}</span><span><b>App-Tour ansehen</b><small>Alle Funktionen kurz erklärt – auch, wie die App auf den Homescreen kommt</small></span></button>
     <div class="sacts"><button class="btn ghost" data-a="importFile">Importieren</button><button class="btn ghost" data-a="export">Exportieren</button><button class="btn" data-a="logout">Abmelden</button></div>
     ${SOCIAL && !S.isOwner ? `<div style="text-align:center;margin-top:14px"><button class="btn sm ghost" data-a="delAccount" style="color:var(--muted)">Konto löschen</button></div>` : ''}`);
 }
@@ -2635,7 +2635,7 @@ function surprise(prevId, keepCat) {
   const counts = {}; S.recipes.filter(matchesQ).forEach(x => counts[x.category] = (counts[x.category] || 0) + 1);
   const cats = sortCats([...new Set([...S.cats, ...Object.keys(counts)])].filter(c => counts[c]));
   sheet(`<div class="surp">
-    <div class="surpf ${surpCat !== 'Alle' || S.filter.q ? 'active' : ''}"><span class="lbl">${surpCat !== 'Alle' ? `${ic('bell')}Filter aktiv: würfelt nur aus <b>${esc(surpCat)}</b>` : S.filter.q ? `${ic('bell')}Filter aktiv: nur Treffer deiner Suche` : 'Würfelt aus allem zum Essen'}</span>
+    <div class="surpf ${surpCat !== 'Alle' || S.filter.q ? 'active' : ''}"><span class="lbl">${surpCat !== 'Alle' ? `${ic('bell')}Filter aktiv: würfelt nur aus <b>${esc(surpCat)}</b>` : S.filter.q ? `${ic('bell')}Filter aktiv: nur Treffer deiner Suche` : 'Würfelt aus allen Rezepten'}</span>
       <div class="chips" style="padding-top:6px">${['Alle', ...cats].map(c => `<button class="chip ${surpCat === c ? 'on' : ''}" data-surpcat="${esc(c)}"${c !== 'Alle' ? ` style="${catVars(c)}"` : ''}>${c === 'Alle' ? 'Alles zum Essen' : esc(c)}</button>`).join('')}</div>
       ${S.filter.q ? `<button class="chip on" id="surpClearQ" style="margin-top:4px">${ic('x')} Nur Treffer für „${esc(S.filter.q)}“</button>` : ''}
     </div>
@@ -2676,7 +2676,7 @@ function importSheet() {
   const ai = !!S.sample, canImg = ai ? S.sampleImages : true;
   sheet(`<h2>Rezept importieren</h2>
     <p class="lead">${ai ? 'Fotografier eine Kochbuchseite oder einen Zettel, nimm einen Screenshot – oder füg Text ein. Claude liest alles und sortiert Zutaten, Mengen und Schritte.' : 'Fotografier eine Kochbuchseite, nimm einen Screenshot oder füg Text ein. Die App liest den Text und füllt das Formular vor – du prüfst danach kurz.'}</p>
-    ${SOCIAL ? `<div class="note" style="margin:0 0 14px">${ic('heart')}<div><b>Fair bleiben:</b> Fremde Rezepte bitte nicht 1:1 übernehmen – mach dein eigenes Ding draus, mit deinen Mengen, Kniffen, Worten und Fotos.</div></div>` : ''}
+    ${SOCIAL ? `<div class="note" style="margin:0 0 14px">${ic('heart')}<div><b>Bitte fair bleiben:</b> Übernimm fremde Rezepte nicht eins zu eins. Mach dein eigenes daraus – mit deinen Mengen, Tricks, Worten und Fotos.</div></div>` : ''}
     ${canImg ? `<div class="impgrid">
         <label class="impopt" for="impCam">${ic('image')}<b>Foto aufnehmen</b><small>mit der Kamera</small></label>
         <label class="impopt" for="impFiles">${ic('copy')}<b>Bilder wählen</b><small>Galerie, Screenshots</small></label>
@@ -2791,7 +2791,7 @@ ${text ? '\nMaterial:\n"""\n' + text.slice(0, 60000) + '\n"""' : ''}`;
     if (!$('#impGo')) return;
     go.disabled = false; go.innerHTML = ic('spark') + 'Nochmal versuchen';
     if (c === 'not_set_up' && sb) { st.textContent = 'Die Rezept-Erkennung ist gerade nicht erreichbar. Versuch es später noch einmal – oder gib das Rezept selbst ein.'; return; }
-    if (c === 'not_set_up') { S.sample = null; go.innerHTML = ic('spark') + 'Text lesen & übernehmen'; go.onclick = localImport; st.textContent = 'Die Rezept-Erkennung mit Claude ist noch nicht eingerichtet. Ich nutze stattdessen die einfache Texterkennung – tipp nochmal auf den Button.'; return; }
+    if (c === 'not_set_up') { S.sample = null; go.innerHTML = ic('spark') + 'Text lesen & übernehmen'; go.onclick = localImport; st.textContent = 'Die Rezept-Erkennung mit Claude ist noch nicht eingerichtet. Tipp noch einmal auf den Knopf, dann nutzt die App die einfache Texterkennung.'; return; }
     st.textContent = c === 'quota' ? `Für heute sind deine ${e.limit || ''} Rezept-Erkennungen aufgebraucht – morgen geht's weiter. Selbst eingeben geht natürlich immer.`
       : c === 'not_signed_in' ? 'Du bist nicht mehr angemeldet. Bitte melde dich neu an.'
       : c === 'offline' ? 'Keine Internetverbindung – versuch es gleich noch einmal.'
@@ -2800,7 +2800,7 @@ ${text ? '\nMaterial:\n"""\n' + text.slice(0, 60000) + '\n"""' : ''}`;
       : c === 'sampling_disabled' ? 'Claude ist für diese App nicht freigegeben. Du kannst das Rezept trotzdem selbst eingeben.'
       : c === 'rate_limited' ? 'Gerade zu viele Anfragen – versuch es in einer Minute erneut.'
       : c === 'image_rejected' ? 'Ein Foto konnte nicht gelesen werden. Probier ein anderes.'
-      : c === 'invalid_json' || c === 'empty_completion' ? 'Ich konnte daraus kein Rezept erkennen. Ist es vollständig?'
+      : c === 'invalid_json' || c === 'empty_completion' ? 'Daraus ließ sich kein Rezept erkennen. Ist der Text vollständig?'
       : c === 'cancelled' ? '' : 'Das hat nicht geklappt. Bitte versuch es noch einmal.';
     if (c === 'sampling_disabled') { S.sample = null; }
   }
@@ -2875,7 +2875,7 @@ async function saveFile(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 function importSheet2() {
-  sheet(`<h2>Rezepte importieren</h2><p class="lead">Wähle eine Export-Datei aus der Claude-Version (oder eine frühere Sicherung). Rezepte mit gleicher Kennung werden aktualisiert, nichts wird doppelt angelegt.</p>
+  sheet(`<h2>Rezepte importieren</h2><p class="lead">Wähle eine Export-Datei aus deinem alten Kochbuch oder eine frühere Sicherung. Rezepte mit gleicher Kennung werden aktualisiert, nichts wird doppelt angelegt.</p>
     <label class="btn" style="width:100%">${ic('book')}<span id="imLbl">Datei auswählen (.json)</span><input type="file" id="imFile" accept=".json,application/json" class="hide"></label>
     <div id="imStatus" class="hint" style="margin-top:10px"></div>
     <div class="sacts"><button class="btn ghost" data-a="close">Schließen</button><button class="btn pri" id="imGo" disabled>Importieren</button></div>`);
@@ -3020,11 +3020,11 @@ document.addEventListener('click', async e => {
     case 'cookPrev': S.cook.step = Math.max(0, S.cook.step - 1); renderCook(); break;
     case 'cookIng': S.cook.ing = !S.cook.ing; renderCook(); break;
     case 'cookClose': { const done = el.dataset.done && S.cook && S.uid && S.logOk ? S.cook.id : null; S.cook = null; renderCook();
-      if (done && await logCooked(done, todayKey(), 'cook')) { toast('Guten Appetit! Als heute gekocht eingetragen.'); render(); } break; }
+      if (done && await logCooked(done, todayKey(), 'cook')) { toast('Guten Appetit! Ist für heute als gekocht eingetragen.'); render(); } break; }
     case 'cookedToday': { const t = todayKey(), ex = S.cookLog.find(x => x.recipe_id === id && x.day === t);
-      if (ex && ex.source === 'plan') { await logCooked(id, t, 'manual'); toast('Als heute gekocht eingetragen'); }
-      else if (ex) { await unlogCooked(id, t); toast('Eintrag für heute entfernt'); }
-      else if (await logCooked(id, t, 'manual')) toast('Als heute gekocht eingetragen');
+      if (ex && ex.source === 'plan') { await logCooked(id, t, 'manual'); toast('Für heute als gekocht eingetragen'); }
+      else if (ex) { await unlogCooked(id, t); toast('Eintrag von heute entfernt'); }
+      else if (await logCooked(id, t, 'manual')) toast('Für heute als gekocht eingetragen');
       render(); break; }
     case 'cookedSheet': cookedSheet(id); break;
     case 'cookedDel': await unlogCooked(id, el.dataset.day); cookedSheet(id); render(); break;
