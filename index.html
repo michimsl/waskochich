@@ -502,6 +502,14 @@ button.pstat:hover span{color:var(--ink)}
 .delopt{align-items:flex-start;cursor:pointer}
 .delopt input{width:20px;height:20px;flex:none;margin:3px 2px 0 0;accent-color:var(--accent)}
 .delopt:has(input:checked){border-color:var(--accent)}
+.tabbar .plus.hatplus{background:none;box-shadow:none;border-radius:0;width:60px;height:56px;margin-top:-22px;filter:drop-shadow(0 8px 10px rgba(217,58,32,.35));transition:transform .15s}
+.tabbar .plus.hatplus svg{width:60px;height:56px;stroke-width:0}
+.tabbar .plus.hatplus:active{transform:scale(.92)}
+.crop.sq{aspect-ratio:1/1;max-width:340px;margin:0 auto;border-radius:50%}
+.avrow{display:flex;gap:16px;align-items:center;margin:4px 0 14px}
+.avpick{position:relative;flex:none;border-radius:50%;padding:0;background:none;border:0;cursor:pointer}
+.avpick .avcam{position:absolute;right:0;bottom:0;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:2px solid var(--surface)}
+.avpick .avcam .i{width:16px;height:16px}
 /* einkauf nach gängen */
 .aisle{display:flex;align-items:baseline;gap:8px;margin:20px 4px 8px;font-weight:700;font-size:15px}
 .aisle small{color:var(--muted);font-weight:600;font-size:13px}
@@ -559,7 +567,7 @@ button.pstat:hover span{color:var(--ink)}
   <button data-a="nav" data-to=""><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20"/></svg>Rezepte</button>
   <button data-a="nav" data-to="gemerkt"><svg class="i" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Gemerkt</button>
   <button data-a="nav" data-to="woche"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>Woche</button>
-  <button class="plus" data-a="add" id="tabPlus" aria-label="Neues Rezept"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="plus hatplus" data-a="add" id="tabPlus" aria-label="Neues Rezept"><svg viewBox="124 110 263 240" aria-hidden="true"><g fill="#D93A20"><circle cx="255.5" cy="187.5" r="69"/><circle cx="192" cy="222" r="60"/><circle cx="319" cy="222" r="60"/><rect x="175" y="224" width="161" height="118"/></g><path d="M255.5 202v76M217.5 240h76" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/></svg></button>
   <button data-a="nav" data-to="einkauf"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>Einkauf<span class="badge hide" data-badge></span></button>
   <button data-a="random"><svg class="i" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>Zufall</button>
 </nav>
@@ -596,7 +604,7 @@ const P = {
   x:'<path d="M18 6 6 18M6 6l12 12"/>', left:'<path d="m15 18-6-6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>',
   cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/>',
   chef:'<path d="M6 13.9A4 4 0 0 1 7.5 6a5 5 0 0 1 9 0A4 4 0 0 1 18 13.9V20H6z"/><path d="M6 17h12"/>',
-  check:'<path d="M20 6 9 17l-5-5"/>', image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', camera:'<path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/>', image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
   pen:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
   timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>', list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   play:'<path d="M6 4l14 8-14 8z"/>', book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20"/>',
@@ -901,10 +909,10 @@ function datenschutzHTML() {
   <p>Die App speichert im Browser deines Geräts, ob du angemeldet bist, sowie Einstellungen und eine Offline-Kopie der App und zuletzt geladener Inhalte, damit sie schnell startet und auch ohne Netz funktioniert. Das ist für die gewünschte Funktion technisch erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Es werden keine Cookies zu Werbe- oder Analysezwecken gesetzt. Du kannst diese Daten jederzeit über die Einstellungen deines Browsers löschen.</p>
 
   <h2>4. Dein Konto</h2>
-  <p>Zum Ansehen der Rezepte brauchst du kein Konto. Wenn du dich registrierst, speichern wir deine E-Mail-Adresse, dein Passwort (nur verschlüsselt, niemand kann es lesen), deinen Namen, auf Wunsch einen kurzen „Über mich“-Text sowie den Zeitpunkt der Registrierung. Zur Bestätigung deiner Adresse und beim Zurücksetzen des Passworts bekommst du eine E-Mail. Rechtsgrundlage ist die Bereitstellung der App, die du mit der Registrierung nutzen möchtest (Art. 6 Abs. 1 lit. b DSGVO).</p>
+  <p>Zum Ansehen der Rezepte brauchst du kein Konto. Wenn du dich registrierst, speichern wir deine E-Mail-Adresse, dein Passwort (nur verschlüsselt, niemand kann es lesen), deinen Namen, auf Wunsch ein Profilbild und einen kurzen „Über mich“-Text sowie den Zeitpunkt der Registrierung. Zur Bestätigung deiner Adresse und beim Zurücksetzen des Passworts bekommst du eine E-Mail. Rechtsgrundlage ist die Bereitstellung der App, die du mit der Registrierung nutzen möchtest (Art. 6 Abs. 1 lit. b DSGVO).</p>
 
   <h2>5. Was du teilst – und was privat bleibt</h2>
-  <p><b>Öffentlich</b> für alle Besucher, zusammen mit deinem Namen: deine freigegebenen Rezepte samt Fotos, deine Kommentare und „Nachgekocht“-Fotos, deine Likes, wem du folgst und wer dir folgt, sowie dein Profil mit „Über mich“-Text.</p>
+  <p><b>Öffentlich</b> für alle Besucher, zusammen mit deinem Namen: deine freigegebenen Rezepte samt Fotos, deine Kommentare und „Nachgekocht“-Fotos, deine Likes, wem du folgst und wer dir folgt, sowie dein Profil mit Profilbild und „Über mich“-Text.</p>
   <p><b>Nur für dich</b> sichtbar: deine Merkliste, Einkaufsliste, dein Wochenplan und deine Kategorien. Rezepte, die noch auf Freigabe warten, sehen nur du und der Betreiber.</p>
   <p>Fotos werden vor dem Hochladen verkleinert. Dabei werden eingebettete Zusatzdaten wie der Aufnahmeort entfernt. Bitte lade keine Fotos hoch, auf denen andere Personen ohne deren Einverständnis zu erkennen sind.</p>
 
@@ -1014,7 +1022,7 @@ function profileHTML(id) {
   const stat = (n, l, list) => list && S.followsOk ? `<button class="pstat" data-a="followList" data-list="${list}" data-id="${esc(id)}"><b>${n}</b><span>${l}</span></button>` : `<div class="pstat"><b>${n}</b><span>${l}</span></div>`;
   return `${back}
   <section class="prof">
-    ${avatar(id, 'xl')}
+    ${me && S.canPost ? `<button class="avpick" data-a="avatarPick" aria-label="Profilbild ändern">${avatar(id, 'xl')}<span class="avcam">${ic('camera')}</span></button>` : avatar(id, 'xl')}
     <div class="pmain">
       <h1>${esc(name)}</h1>
       ${bio ? `<p class="pbio">${esc(bio)}</p>` : me ? `<p class="pbio muted">Erzähl in ein, zwei Sätzen, was du gern kochst.</p>` : ''}
@@ -1036,6 +1044,26 @@ function followSheet(which, id) {
   sheet(`<h2>${esc(title)}</h2>${ids.length ? `<div class="slist">${ids.map(row).join('')}</div>` : `<p class="lead">${which === 'followers' ? 'Noch niemand.' : 'Noch niemandem.'}</p>`}`);
 }
 
+async function setAvatar(file) {
+  const old = (S.profiles.find(p => p.id === S.uid) || {}).avatar_path || null;
+  let path = null;
+  try {
+    if (file) {
+      const cropped = await cropImage(file, true); if (!cropped) return;
+      const blob = await shrink(cropped, 512, .86); path = `${S.uid}/avatar-${Date.now().toString(36)}.jpg`;
+      toast('Profilbild wird hochgeladen…');
+      const { error } = await sb.storage.from('recipe-images').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (error) throw error;
+    }
+    const { error } = await sb.from('profiles').update({ avatar_path: path }).eq('id', S.uid);
+    if (error) { if (path) dropImage(path); throw error; }
+    if (old && old !== path) dropImage(old);
+    const me = S.profiles.find(p => p.id === S.uid); if (me) me.avatar_path = path;
+    S.ps[S.uid] = { ...(S.ps[S.uid] || { name: S.myName }), avatarUrl: path ? imgUrl(path) : '' };
+    toast(path ? 'Profilbild gespeichert' : 'Profilbild entfernt');
+    if ($('.avrow')) accountSheet(); render();
+  } catch (e) { toast('Das hat nicht geklappt' + (e && e.message && /avatar_path/.test(e.message) ? ' – die Datenbank braucht noch das neue Skript.' : '.')); }
+}
 function inviteSheet() {
   sheet(`<h2>Freunde einladen</h2>
     <p class="lead">Je mehr Leute mitkochen, desto mehr gibt's zu entdecken. Trag die E-Mail-Adresse ein – wir schicken eine Einladung mit deinem Namen.</p>
@@ -1684,7 +1712,7 @@ async function loadAll() {
   const [rec0, st, pr0, lk, cm, set, fw] = await Promise.all([
     sb.from('recipes').select('id,owner_id,recipe,status'),
     S.uid ? sb.from('user_state').select('*').eq('user_id', S.uid).maybeSingle() : Promise.resolve({ data: null, error: null }),
-    sb.from('profiles').select('id,name,role,created_at,bio'),
+    sb.from('profiles').select('*'),
     sb.from('likes').select('user_id,recipe_id'),
     sb.from('comments').select('id,recipe_id,user_id,text,image_path,created_at').order('created_at'),
     sb.from('app_settings').select('*').eq('id', 1).maybeSingle(),
@@ -1710,7 +1738,7 @@ async function loadAll() {
     S.blocked = S.role === 'blocked';
     S.pending = false;
     S.canPost = !!S.uid && !S.blocked;
-    S.ps = Object.fromEntries(S.profiles.map(p => [p.id, { name: p.name, avatarUrl: '' }]));
+    S.ps = Object.fromEntries(S.profiles.map(p => [p.id, { name: p.name, avatarUrl: p.avatar_path ? imgUrl(p.avatar_path) : '' }]));
     S.likes = groupBy(lk.data, 'user_id', r => r.recipe_id);
     S.comments = groupBy(cm.data, 'user_id', r => ({ id: r.id, rid: r.recipe_id, text: r.text || '', imagePath: r.image_path || null, at: Date.parse(r.created_at) }));
   }
@@ -1833,6 +1861,9 @@ function accountSheet() {
   sheet(`<h2>Konto</h2><p class="lead">Angemeldet als <b>${esc(S.email)}</b>${SOCIAL ? ` · ${esc(roleName[S.role] || '')}` : ''}</p>
     ${SOCIAL && S.canPost ? `<button class="choice" data-a="invite"><span class="ic" style="background:var(--accent-soft);color:var(--accent)">${ic('users')}</span><span><b>Freunde einladen</b><small>Per Mail einladen oder Link teilen</small></span></button>` : ''}
     ${SOCIAL ? `<button class="choice" data-a="closeSheetGo" data-to="u-${esc(S.uid)}"><span class="ic">${avatar(S.uid)}</span><span><b>Mein Profil</b><small>${(S.recipesBy[S.uid] || []).length} Rezepte${S.followsOk ? ` · ${followersOf(S.uid).length} Follower · folgt ${followingOf(S.uid).length}` : ''}</small></span></button>
+    <div class="avrow"><button class="avpick" data-a="avatarPick" aria-label="Profilbild ändern">${avatar(S.uid, 'xl')}<span class="avcam">${ic('camera')}</span></button>
+      <div><b>Profilbild</b><div class="hint" style="margin:2px 0 8px">Zeig dich oder dein Lieblingsgericht – alle können es sehen.</div>
+      <button class="btn sm" data-a="avatarPick">${ic('camera')}${S.ps[S.uid] && S.ps[S.uid].avatarUrl ? 'Ändern' : 'Foto wählen'}</button>${S.ps[S.uid] && S.ps[S.uid].avatarUrl ? ` <button class="btn sm ghost" data-a="avatarDel">Entfernen</button>` : ''}</div></div>
     <form id="nameForm" class="fgrid" style="margin:0 0 6px"><label class="f">Name<input class="inp" id="nameIn" value="${esc(S.myName || '')}" placeholder="So steht er bei deinen Rezepten" maxlength="40"></label>
       <label class="f">Über mich<textarea class="inp" id="bioIn" rows="2" maxlength="300" placeholder="Was kochst du am liebsten?">${esc(bioOf(S.uid))}</textarea></label>
       <button class="btn dark" type="submit">Profil speichern</button></form>` : ''}
@@ -1963,12 +1994,12 @@ setInterval(() => {
 
 /* ---------- crop ---------- */
 let cropDone = null;
-async function cropImage(file) {
+async function cropImage(file, square) {
   const img = await loadImg(file);
   return new Promise(resolve => {
     cropDone = resolve;
-    sheet(`<h2>Foto zuschneiden</h2><p class="lead">Verschieben mit dem Finger, zoomen mit zwei Fingern oder dem Regler.</p>
-      <div class="crop" id="crop"><img id="cropImg" alt=""><div class="grid3"></div></div>
+    sheet(`<h2>${square ? 'Profilbild zuschneiden' : 'Foto zuschneiden'}</h2><p class="lead">Verschieben mit dem Finger, zoomen mit zwei Fingern oder dem Regler.</p>
+      <div class="crop${square ? ' sq' : ''}" id="crop"><img id="cropImg" alt=""><div class="grid3"></div></div>
       <div class="zoomrow">${ic('minus')}<input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">${ic('plus')}</div>
       <div class="sacts"><button class="btn ghost" id="cropCancel">Abbrechen</button><button class="btn pri" id="cropOk">${ic('check')}Übernehmen</button></div>`);
     const box = $('#crop'), el = $('#cropImg'), zoomIn = $('#cropZoom');
@@ -1999,7 +2030,7 @@ async function cropImage(file) {
     $('#cropCancel').onclick = () => finish(null);
     $('#cropOk').onclick = () => {
       const sc = scale(), sx = -x / sc, sy = -y / sc, sw = W / sc, sh = H / sc;
-      const outW = Math.round(Math.min(1800, sw)), outH = Math.round(outW * 3 / 4);
+      const outW = Math.round(Math.min(square ? 600 : 1800, sw)), outH = square ? outW : Math.round(outW * 3 / 4);
       const c = document.createElement('canvas'); c.width = outW; c.height = outH;
       const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
       c.toBlob(b => finish(b), 'image/jpeg', .88);
@@ -2408,6 +2439,9 @@ document.addEventListener('click', async e => {
     case 'followList': followSheet(el.dataset.list, id); break;
     case 'closeSheetGo': e.preventDefault(); closeSheet(); go(el.dataset.to || el.getAttribute('href').slice(1)); break;
     case 'delAccount': deleteAccountSheet(); break;
+    case 'avatarPick': { if (!S.uid || !S.canPost) break; let inp = $('#avIn'); if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'avIn'; inp.hidden = true; document.body.appendChild(inp);
+        inp.addEventListener('change', async () => { const f = inp.files && inp.files[0]; inp.value = ''; if (f) await setAvatar(f); }); } inp.click(); break; }
+    case 'avatarDel': await setAvatar(null); break;
     case 'invite': if (!S.uid) { requireLogin('Um Freunde einzuladen'); break; } inviteSheet(); break;
     case 'inviteCopy': copyText('Ich koche jetzt bei „Was Koch Ich“ – schau dir meine Rezepte an und zeig mir deine: ' + location.origin + location.pathname + (S.uid ? '#u-' + S.uid : ''), 'Einladung'); break;
     case 'shareProfile': copyText(location.origin + location.pathname + '#u-' + id, 'Link zum Profil'); break;
