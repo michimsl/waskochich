@@ -977,7 +977,7 @@ function route() {
   return { v: 'home' };
 }
 function go(hash) { if (location.hash.slice(1) === hash) { render(); } else { location.hash = hash; } window.scrollTo({ top: 0 }); }
-window.addEventListener('hashchange', () => { S.editing = null; if (S.pendingReload) { S.pendingReload = false; loadAll(); } render(); window.scrollTo({ top: 0 }); });
+window.addEventListener('hashchange', () => { if (route().v === 'review' && S.isOwner) loadFeedback(); S.editing = null; if (S.pendingReload) { S.pendingReload = false; loadAll(); } render(); window.scrollTo({ top: 0 }); });
 window.addEventListener('scroll', () => $('#top').classList.toggle('scrolled', scrollY > 4), { passive: true });
 
 /* ---------- render ---------- */
@@ -1101,7 +1101,7 @@ function render() {
   if (r.v === 'impressum' || r.v === 'datenschutz' || r.v === 'nutzungsbedingungen') { ['#tabbar', '#dnav', '.search'].forEach(q => $(q).classList.remove('hide')); main.innerHTML = (r.v === 'impressum' ? impressumHTML() : r.v === 'datenschutz' ? datenschutzHTML() : agbHTML()) + footHTML(); window.scrollTo(0, 0); return; }
   if (S.needLogin) { main.innerHTML = loginHTML() + footHTML(); return; }
   if (SOCIAL && S.pending) { main.innerHTML = pendingHTML(); return; }
-  { const w = S.isOwner ? (S.review || []).length : 0; const ab = $('#acctBtn'); ab.style.position = 'relative'; let bd = ab.querySelector('.badge'); if (w && !bd) { bd = document.createElement('span'); bd.className = 'badge'; bd.style.cssText = 'position:absolute;top:-4px;right:-4px'; ab.appendChild(bd); } if (bd) { bd.textContent = w; bd.classList.toggle('hide', !w); } }
+  { const w = S.isOwner ? (S.review || []).length + fbOpen() : 0; const ab = $('#acctBtn'); ab.style.position = 'relative'; let bd = ab.querySelector('.badge'); if (w && !bd) { bd = document.createElement('span'); bd.className = 'badge'; bd.style.cssText = 'position:absolute;top:-4px;right:-4px'; ab.appendChild(bd); } if (bd) { bd.textContent = w; bd.classList.toggle('hide', !w); } }
   if (S.editing) {
     if (!S.editorMounted) { if (dictOn) dictEng.stop(); main.innerHTML = editorHTML(); S.editorMounted = true; bindEditor(); addMics(main); }
     renderCook(); return;
@@ -2054,13 +2054,15 @@ function tagsHTML() {
 }
 /* ---------- Feedback & Ideen ---------- */
 S.feedback = null;
+const fbOpen = () => (S.feedback || []).filter(x => !x.done).length;
 const FB_KINDS = [['idee', 'Idee', 'spark'], ['problem', 'Problem', 'bell'], ['lob', 'Lob', 'heart'], ['sonstiges', 'Sonstiges', 'msg']];
 const fbMail = (kind, text) => `mailto:${OP.email || 'info@waskochi.ch'}?subject=${encodeURIComponent('Feedback zu Was Koch Ich' + (kind ? ' – ' + kind : ''))}&body=${encodeURIComponent(text || '')}`;
 async function loadFeedback() {
   if (!sb || !S.isOwner) return;
   const { data, error } = await sb.from('feedback').select('id,user_id,kind,text,page,device,done,created_at').order('created_at', { ascending: false });
-  S.feedback = error ? null : (data || []);
-  if (route().v === 'review') render();
+  if (error) { S.feedbackErr = error.message; console.warn('Feedback konnte nicht geladen werden:', error.message); }
+  S.feedback = error ? (S.feedback || null) : (data || []);
+  if (!S.editing) render();
 }
 function feedbackSheet(kind = 'idee') {
   const mail = OP.email || 'info@waskochi.ch';
@@ -2091,13 +2093,15 @@ function feedbackSheet(kind = 'idee') {
       toast('Das hat nicht geklappt – schick es gern per Mail.');
       return;
     }
+    try { sb.functions.invoke('feedback-mail', { body: {} }).catch(() => {}); } catch {}
+    if (S.isOwner) loadFeedback();
     sheet(`<div style="text-align:center;padding:10px 0 4px"><div class="art" style="margin:0 auto 12px;width:64px;height:64px;border-radius:50%;background:var(--herb-soft);color:var(--herb);display:grid;place-items:center">${ic('check')}</div>
       <h2 style="margin:0 0 6px">Danke dir!</h2><p class="lead" style="margin:0 auto 16px;max-width:340px">Deine Nachricht ist angekommen. Ich schau sie mir an – vielleicht steckt sie ja bald in der App.</p>
       <button class="btn pri" data-a="close">Schließen</button></div>`);
   };
 }
 function feedbackAdminHTML() {
-  if (!S.feedback) return '';
+  if (!S.feedback) return S.isOwner ? `<div class="subh" style="margin-top:30px"><span>Feedback & Ideen</span></div><p class="hint">${S.feedbackErr ? 'Konnte nicht geladen werden: ' + esc(S.feedbackErr) : 'Wird geladen …'}</p>` : '';
   const open = S.feedback.filter(x => !x.done).length;
   const kindL = k => (FB_KINDS.find(x => x[0] === k) || FB_KINDS[3]);
   const dev = d => /iPhone|iPad/.test(d || '') ? 'iPhone/iPad' : /Android/.test(d || '') ? 'Android' : /Mac/.test(d || '') ? 'Mac' : /Windows/.test(d || '') ? 'Windows' : '';
@@ -2120,8 +2124,8 @@ function reviewHTML() {
     ${list.length > 1 ? `<div class="acts"><button class="btn sm" data-a="approveAll">${ic('check')}Alle freigeben</button></div>` : ''}</section>
     <label class="note" style="cursor:pointer;align-items:center"><input type="checkbox" id="pruefenTgl" ${S.pruefen ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--herb);flex:none"><div><b>Neue Rezepte vor der Veröffentlichung prüfen</b><br><span class="muted">${S.pruefen ? 'An: Neue und geänderte Rezepte von anderen erscheinen erst nach deiner Freigabe.' : 'Aus: Rezepte sind sofort für alle sichtbar. Löschen kannst du sie trotzdem jederzeit.'}</span></div></label>
     ${list.length ? `<div class="slist" style="margin-top:16px">${list.map(row).join('')}</div>` : ''}
-    ${tagsHTML()}
     ${feedbackAdminHTML()}
+    ${tagsHTML()}
     ${S.kiRegeln !== null && S.sample ? `<form id="kiRegelnForm" class="fgrid" style="margin-top:28px">
       <label class="f"><b>Regeln für die Rezept-Erkennung</b><span class="muted" style="font-weight:400">Claude hält sich bei jedem erkannten Rezept zusätzlich daran – für alle Konten. Eine Regel pro Zeile.</span>
         <textarea class="inp" id="kiRegelnIn" rows="6" maxlength="4000" placeholder="z. B.&#10;Mengenangaben immer für 4 Portionen umrechnen&#10;Schritte in der Du-Form schreiben&#10;Bei Backrezepten Ober-/Unterhitze statt Umluft angeben">${esc(S.kiRegeln)}</textarea></label>
@@ -2321,7 +2325,7 @@ function accountSheet() {
       <button class="btn dark" type="submit">Profil speichern</button></form>` : ''}
     ${S.blocked ? `<div class="note warn">${ic('bell')}<div>Dein Konto ist gesperrt. Du kannst weiter stöbern, aber nichts mehr hochladen oder kommentieren.</div></div>` : ''}
     ${SOCIAL && S.isOwner ? `
-      <button class="choice" data-a="nav" data-to="pruefen" style="margin-top:10px"><span class="ic" style="background:var(--accent-soft);color:var(--accent)">${ic('check')}</span><span><b>Prüfen & Einstellungen${(S.review || []).length ? ` (${S.review.length})` : ''}</b><small>${(S.review || []).length ? 'Neue Rezepte warten auf deine Freigabe' : 'Nichts offen'} · Prüfung ${S.pruefen ? 'an' : 'aus'}${S.kiRegeln ? ' · eigene KI-Regeln' : ''}</small></span></button>
+      <button class="choice" data-a="nav" data-to="pruefen" style="margin-top:10px"><span class="ic" style="background:var(--accent-soft);color:var(--accent)">${ic('check')}</span><span><b>Prüfen & Einstellungen${(S.review || []).length + fbOpen() ? ` (${(S.review || []).length + fbOpen()})` : ''}</b><small>${[(S.review || []).length ? 'Neue Rezepte warten auf deine Freigabe' : '', fbOpen() ? `${fbOpen()} neues Feedback` : ''].filter(Boolean).join(' · ') || 'Nichts offen'} · Prüfung ${S.pruefen ? 'an' : 'aus'}${S.kiRegeln ? ' · eigene KI-Regeln' : ''}</small></span></button>
       ${people.length ? `<div class="subh"><span>Köch:innen (${people.length})</span></div><div class="slist">${people.slice(0, 200).map(p => row(p, p.role === 'blocked' ? `<button class="btn sm" data-a="approve" data-id="${esc(p.id)}">Entsperren</button>` : p.role === 'admin' ? '' : `<button class="btn sm ghost danger" data-a="block" data-id="${esc(p.id)}">Sperren</button>`)).join('')}</div>` : ''}` : ''}
     <button class="choice" data-a="feedback" style="margin-top:10px"><span class="ic" style="background:var(--herb-soft);color:var(--herb)">${ic('msg')}</span><span><b>Feedback & Ideen</b><small>Was fehlt, was hakt, was gefällt? Schreib mir – so wird die App besser.</small></span></button>
     <button class="choice" data-a="tour"><span class="ic" style="background:var(--lemon-soft,var(--surface2));color:var(--ink)">${ic('spark')}</span><span><b>App-Tour ansehen</b><small>Alle Funktionen nochmal kurz erklärt – auch: App auf den Homescreen holen</small></span></button>
