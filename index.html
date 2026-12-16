@@ -516,6 +516,82 @@ button.pstat:hover span{color:var(--ink)}
 .pwwrap{position:relative;display:block}.pwwrap .inp{padding-right:48px;width:100%}
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px}
 .pweye:hover{color:var(--ink)}.pweye .i{width:20px;height:20px}
+.pmatch{margin:4px 0 6px}.pmatch .sitem:last-child{border-bottom:0}
+.pmlink{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.pmlink .nm{display:flex;flex-direction:column;font-weight:700;min-width:0}.pmlink small{font-weight:500;color:var(--muted);font-size:12.5px}
+.pmatch .av.lg{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.pmhead{margin-top:14px}
+/* ---------- tour ---------- */
+#tour{position:fixed;inset:0;z-index:120}
+#tour .tback{position:absolute;inset:0}
+#tour .tback.dim{background:rgba(12,24,15,.62)}
+#tour .tspot{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(12,24,15,.62);pointer-events:none;transition:top .32s cubic-bezier(.2,.8,.2,1),left .32s cubic-bezier(.2,.8,.2,1),width .32s,height .32s}
+#tour .tspot::after{content:"";position:absolute;inset:-5px;border-radius:22px;border:3px solid var(--lemon);animation:tpulse 1.6s ease-out infinite}
+@keyframes tpulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+#tour .tcard{position:fixed;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border-radius:26px;padding:18px 20px 16px;box-shadow:0 24px 60px -18px rgba(0,0,0,.5);animation:tin .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+#tour .tcard h2{font-family:var(--fd,inherit);font-size:22px;line-height:1.15;margin:12px 0 6px;letter-spacing:-.01em}
+#tour .tcard p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+#tour .tcard p b{color:var(--ink)}
+#tour .tsteps{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:7px;font-size:14.5px;line-height:1.4}
+#tour .tsteps li{display:flex;gap:10px;align-items:flex-start}
+#tour .tsteps .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;display:grid;place-items:center}
+#tour .tsteps .i{width:17px;height:17px;vertical-align:-3px}
+#tour .tfoot{display:flex;align-items:center;gap:8px;margin-top:16px}
+#tour .tdots{display:flex;gap:4px;flex:1 1 0;min-width:0}
+#tour .tfoot .btn{white-space:nowrap;flex:none}
+#tour .tskip{flex:none}
+#tour .tdots i{flex:none;width:6px;height:7px;border-radius:9px;background:var(--line);transition:width .25s,background .25s}
+#tour .tdots i.on{width:20px;background:var(--accent)}
+#tour .thead{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 8px;font-size:12.5px;font-weight:600;color:var(--muted);min-height:30px}
+#tour .tskip{display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:0;border-radius:999px;color:var(--ink);font-weight:600;font-size:13px;padding:7px 12px 7px 9px;cursor:pointer}
+#tour .tskip .i{width:15px;height:15px}
+#tour .tskip:hover{color:var(--ink)}
+/* illustrations */
+@media(max-height:760px){.tl-opts small{display:none}.tl{height:118px!important}.tl-phone{margin-top:60px}.tl-fan{transform:scale(.85)}}
+.tl{height:150px;border-radius:18px;background:var(--surface2);position:relative;overflow:hidden;display:grid;place-items:center}
+.tl .ph{border-radius:14px;overflow:hidden}
+.tl-fan{position:relative;width:240px;height:130px}
+.tl-fan>div{position:absolute;top:14px;width:100px;height:112px;border-radius:16px;overflow:hidden;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);border:3px solid #fff;background:#fff}
+.tl-fan>div .ph{width:100%;height:100%;border-radius:0;aspect-ratio:auto}
+.tl-fan>div:nth-child(1){left:6px;transform:rotate(-9deg)}.tl-fan>div:nth-child(2){left:70px;top:4px;z-index:2}.tl-fan>div:nth-child(3){left:134px;transform:rotate(8deg)}
+.tl-fan .logo{position:absolute;inset:0;display:grid;place-items:center}
+.tl-phone{width:118px;height:190px;margin-top:40px;border-radius:24px;background:#16281C;padding:22px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start}
+.tl-phone span{aspect-ratio:1;border-radius:9px;background:rgba(255,255,255,.18)}
+.tl-phone span.me{background:none;outline:3px solid var(--lemon);outline-offset:2px;border-radius:9px;overflow:hidden;animation:tbob 1.6s ease-in-out infinite}
+.tl-phone span.me img{width:100%;height:100%;display:block}
+@keyframes tbob{50%{transform:translateY(-3px)}}
+.tl-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:84%}
+.tl-opts>div{background:var(--surface);border-radius:14px;padding:12px;font-size:12.5px;font-weight:700;display:grid;gap:6px;box-shadow:0 6px 16px -12px rgba(0,0,0,.4)}
+.tl-opts .i{width:22px;height:22px;color:var(--accent)}
+.tl-opts small{font-weight:500;color:var(--muted);font-size:11px;line-height:1.3}
+.tl-rec{width:84%;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;background:var(--surface);border-radius:16px;padding:10px;box-shadow:0 6px 16px -12px rgba(0,0,0,.4)}
+.tl-rec .ph{width:84px;height:84px;aspect-ratio:auto}
+.tl-rec b{font-size:13.5px;display:block;margin-bottom:8px;line-height:1.2}
+.tl-rec .chips{display:flex;gap:6px;flex-wrap:wrap}
+.tl-rec .chips span{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:var(--surface2);border-radius:999px;padding:4px 8px}
+.tl-rec .chips span.hot{background:var(--accent);color:#fff}
+.tl-rec .chips .i{width:13px;height:13px}
+.tl-week{width:84%;display:grid;gap:6px}
+.tl-week>div{display:grid;grid-template-columns:30px 34px 1fr;gap:9px;align-items:center;background:var(--surface);border-radius:12px;padding:5px 8px;font-size:12.5px;font-weight:600}
+.tl-week>div>b{color:var(--muted);font-size:11.5px}
+.tl-week .ph{width:34px;height:34px;border-radius:8px;aspect-ratio:auto}
+.tl-week .ph .ini{font-size:14px}
+.tl-shop{width:84%;font-size:12.5px;display:grid;gap:4px}
+.tl-shop h4{margin:4px 0 0;font-size:11px;color:var(--herb);text-transform:none;letter-spacing:0}
+.tl-shop div{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:9px;padding:5px 9px}
+.tl-shop div i{width:14px;height:14px;border-radius:5px;border:2px solid var(--line);flex:none}
+.tl-shop div.ok{color:var(--muted);text-decoration:line-through}
+.tl-shop div.ok i{background:var(--herb);border-color:var(--herb)}
+.tl-prof{display:grid;justify-items:center;gap:7px}
+.tl-prof .av{width:58px;height:58px;font-size:22px}
+.tl-prof .row{display:flex;gap:7px}
+.tl-prof .row span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:6px 11px;background:var(--surface)}
+.tl-prof .row span.hot{background:var(--accent);color:#fff}
+.tl-prof .row .i{width:14px;height:14px}
+.tl-done{font-size:0}
+.tl-done img{width:96px;height:96px;transform:rotate(-6deg);animation:tbob 2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#tour .tspot::after,.tl-phone span.me,.tl-done img{animation:none}#tour .tcard{animation:none}#tour .tspot{transition:none}}
 /* einkauf nach gängen */
 .aisle{display:flex;align-items:baseline;gap:8px;margin:20px 4px 8px;font-weight:700;font-size:15px}
 .aisle small{color:var(--muted);font-weight:600;font-size:13px}
@@ -564,7 +640,7 @@ button.pstat:hover span{color:var(--ink)}
       <button data-a="nav" data-to="woche">Wochenplan</button>
       <button data-a="nav" data-to="einkauf">Einkaufsliste <span class="badge hide" data-badge></span></button>
     </nav>
-    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Rezept oder Zutat suchen…" autocomplete="off"></label>
+    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Rezept, Zutat oder Person suchen…" autocomplete="off"></label>
     <button class="ibtn hide" id="acctBtn" data-a="account" aria-label="Konto"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></button>
   </div>
 </header>
@@ -982,6 +1058,7 @@ function agbHTML() {
 const footHTML = () => `<footer class="lfoot"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a><a href="#nutzungsbedingungen">Nutzungsbedingungen</a>${OP.email ? `<a href="mailto:${esc(OP.email)}">Kontakt</a>` : ''}</footer>`;
 
 function render() {
+  clearTimeout(render.tt); render.tt = setTimeout(maybeTour, 900);
   const cDraft = $('#cIn') ? $('#cIn').value : null;
   const ae = document.activeElement, keep = ae && ae.id && main.contains(ae) ? { id: ae.id, v: ae.value, s: ae.selectionStart, e: ae.selectionEnd } : null;
   const r = route();
@@ -1039,7 +1116,7 @@ function profileHTML(id) {
       </div>
     </div>
   </section>
-  ${list.length ? `<div class="grid">${list.map(r => cardHTML(r, lc)).join('')}</div>` : `<div class="empty"><div class="art">${ic('book')}</div><div class="big">${me ? 'Noch keine eigenen Rezepte' : 'Noch keine Rezepte'}</div><p>${me ? 'Sobald du ein Rezept teilst, erscheint es hier auf deinem Profil.' : esc(name) + ' hat noch nichts geteilt.'}</p>${me && S.canPost ? `<button class="btn pri" data-a="new">${ic('plus')}Rezept anlegen</button>` : ''}</div>`}`;
+  ${list.length ? `<div class="grid">${list.map(r => cardHTML(r, lc)).join('')}</div>` : `<div class="empty"><div class="art">${ic('book')}</div><div class="big">${me ? 'Noch keine eigenen Rezepte' : 'Noch keine Rezepte'}</div><p>${me ? 'Sobald du ein Rezept teilst, erscheint es hier auf deinem Profil.' : esc(name) + ' hat noch nichts geteilt.'}</p>${me && S.canPost ? `<button class="btn pri" data-a="new">${ic('plus')}Rezept anlegen</button>` : ''}</div>`}${me ? `<div style="text-align:center;margin:30px 0 6px"><button class="btn sm ghost" data-a="tour">${ic('spark')}App-Tour nochmal ansehen</button></div>` : ''}`;
 }
 function followSheet(which, id) {
   const ids = which === 'followers' ? followersOf(id) : followingOf(id);
@@ -1203,11 +1280,25 @@ function gridHTML(fav) {
   if (!S.recipes.length) return `<div class="empty"><div class="art">${ic('book')}</div><div class="big">Noch keine Gerichte</div>
     <p>${S.canPost ? 'Mach den Anfang und teil dein Lieblingsgericht – mit Foto, Zutaten und Schritten.' : 'Hier erscheinen bald die Gerichte von dir und deinen Leuten.'}</p>
     ${S.canPost ? `<div class="acts" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn pri" data-a="new">${ic('plus')}Erstes Rezept anlegen</button>${!SOCIAL ? `<button class="btn" data-a="importFile">${ic('book')}Export importieren</button>` : ''}<button class="btn" data-a="import">${ic('spark')}Aus Foto/Text importieren</button></div>` : ''}</div>`;
-  const list = filtered(fav);
+  const list = filtered(fav), ppl = fav ? '' : peopleMatchHTML();
   setTimeout(() => { const c = $('#cnt'); if (c) c.textContent = list.length === S.recipes.length && !fav ? '' : `${list.length} Treffer`; const so = $('#sort'); if (so) so.value = S.filter.sort; });
+  if (!list.length && ppl) return ppl + `<p class="hint" style="text-align:center;margin:18px 0 0">Keine Rezepte zu „${esc(S.filter.q.trim())}“.</p>`;
   if (!list.length) return `<div class="empty"><div class="art">${ic(fav ? 'mark' : 'list')}</div><div class="big">${fav ? 'Noch nichts gemerkt' : 'Nichts gefunden'}</div><p>${fav ? 'Tippe bei einem Rezept auf das Lesezeichen, um es hier zu sammeln.' : 'Probier einen anderen Suchbegriff, eine andere Kategorie oder Person.'}</p></div>`;
   const lc = likeCounts();
-  return `<div class="grid">${list.map(r => cardHTML(r, lc)).join('')}</div>`;
+  return ppl + (ppl ? `<div class="subh pmhead"><span>Rezepte</span></div>` : '') + `<div class="grid">${list.map(r => cardHTML(r, lc)).join('')}</div>`;
+}
+function peopleMatchHTML() {
+  if (!SOCIAL) return '';
+  const q = norm(S.filter.q || '').trim(); if (q.length < 2) return '';
+  const terms = q.split(/\s+/).filter(Boolean);
+  const ids = Object.keys(S.ps || {}).filter(id => id !== EX && S.ps[id] && S.ps[id].name && (!S.profiles || !S.profiles.length || (S.profiles.find(p => p.id === id) || {}).role !== 'blocked'))
+    .filter(id => { const n = norm(S.ps[id].name); return terms.every(t => n.includes(t)); })
+    .sort((a, b) => (a === S.uid) - (b === S.uid) || (S.recipesBy[b] || []).length - (S.recipesBy[a] || []).length).slice(0, 8);
+  if (!ids.length) return '';
+  const n = id => (S.recipesBy[id] || []).length;
+  return `<div class="subh pmhead"><span>Personen</span></div><div class="slist pmatch">${ids.map(id => `<div class="sitem">
+    <a class="pmlink" href="#u-${esc(id)}">${avatar(id, 'lg')}<span class="nm">${esc(id === S.uid ? (S.myName || 'Du') + ' (du)' : pname(id))}<small>${n(id)} ${n(id) === 1 ? 'Rezept' : 'Rezepte'}${S.followsOk ? ` · ${followersOf(id).length} Follower` : ''}</small></span></a>
+    ${id !== S.uid && S.followsOk && !S.blocked ? `<button class="btn sm ${iFollow(id) ? 'ghost' : 'pri'}" data-a="follow" data-id="${esc(id)}">${iFollow(id) ? ic('check') + 'Folge ich' : ic('plus') + 'Folgen'}</button>` : ''}</div>`).join('')}</div>`;
 }
 
 const cImg = c => c.imageId ? '/_blob/' + encodeURIComponent(c.imageId) : c.imagePath ? (typeof imgUrl === 'function' ? imgUrl(c.imagePath) : '') : (c.imageData || '');
@@ -1880,6 +1971,145 @@ async function setRole(id, role) {
   if (error) return toast('Das hat nicht geklappt (' + error.message + ').');
   await loadAll(); accountSheet();
 }
+/* ---------- tour ---------- */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => { installEvt = null; });
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = () => /Android/i.test(navigator.userAgent);
+const tourKey = () => 'wki-tour-' + (S.uid || 'gast');
+let TOUR = null;
+function tourPics(n) {
+  const withImg = S.recipes.filter(r => imgSrc(r));
+  const pool = (withImg.length >= n ? withImg : S.recipes).slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n);
+}
+function tourSteps() {
+  const pics = tourPics(4), name = (S.myName || '').split(' ')[0];
+  const ph = i => pics[i] ? phHTML(pics[i]) : `<div class="ph" style="--h:${20 + i * 90}"><span class="ini">${['P', 'S', 'C', 'K'][i]}</span></div>`;
+  const title = i => pics[i] ? esc(pics[i].title) : ['Pasta', 'Suppe', 'Curry', 'Kuchen'][i];
+  const vis = (...qs) => qs.map(q => document.querySelector(q)).find(el => el && el.getClientRects().length && el.offsetParent !== null);
+  const tab = to => () => vis(`#tabbar [data-to="${to}"]`, `#dnav [data-to="${to}"]`);
+  const steps = [];
+  steps.push({ ill: `<div class="tl-fan">${pics.length ? [0, 1, 2].map(i => `<div>${ph(i)}</div>`).join('') : `<span class="logo"><img src="icons/logo-symbol.png" alt="" width="90" height="90"></span>`}</div>`,
+    h: `Willkommen${name ? ', ' + esc(name) : ''}!`,
+    p: `Hier sammelst du deine Lieblingsrezepte und schaust, was deine Freunde kochen. In einer Minute zeigen wir dir, wie alles funktioniert – du kannst jederzeit oben rechts abbrechen.` });
+  if (!isStandalone()) {
+    const how = isIOS()
+      ? `<ol class="tsteps"><li><span class="n">1</span><span>Tippe in Safari auf ${ic('share')} <b>Teilen</b> (je nach Version erst auf <b>„…“</b>).</span></li><li><span class="n">2</span><span>Wähle <b>„Zum Home-Bildschirm“</b> und tippe auf <b>Hinzufügen</b>.</span></li></ol>`
+      : installEvt ? `<p style="margin-top:8px">Ein Tipp genügt – die App landet auf deinem ${isAndroid() ? 'Startbildschirm' : 'Computer'}.</p>`
+      : isAndroid() ? `<ol class="tsteps"><li><span class="n">1</span><span>Tippe oben rechts im Browser auf <b>⋮</b>.</span></li><li><span class="n">2</span><span>Wähle <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b>.</span></li></ol>`
+      : `<p style="margin-top:8px">In Chrome oder Edge: rechts in der Adresszeile auf das <b>Installieren-Symbol</b> klicken. Am Handy geht's über das Teilen- oder ⋮-Menü.</p>`;
+    steps.push({ id: 'install', ill: `<div class="tl-phone">${'<span></span>'.repeat(4)}<span class="me"><img src="icons/icon-192.png" alt=""></span>${'<span></span>'.repeat(4)}</div>`,
+      h: 'Hol dir die App auf den Homescreen',
+      p: `So öffnest du Was Koch Ich wie eine richtige App – im Vollbild und mit einem Tipp.${how}`,
+      btn: installEvt ? 'Jetzt installieren' : '' });
+  }
+  steps.push({ target: () => vis('#main .people', '#tabbar [data-to=""]', '#dnav [data-to=""]'), ill: `<div class="tl-fan">${[1, 2, 0].map(i => `<div>${ph(i)}</div>`).join('')}</div>`,
+    h: 'Was kochen die anderen?',
+    p: `Auf der Startseite siehst du die Rezepte von allen. Tipp oben auf ein Profilbild, um nur die Gerichte dieser Person zu sehen – unter <b>Abos</b> alles von Leuten, denen du folgst. Über die Suche findest du Rezepte – auch nach Zutat – und Personen, denen du folgen kannst.` });
+  if (S.canPost) steps.push({ target: () => vis('#tabPlus', '#main .hero [data-a="new"]'),
+    ill: `<div class="tl-opts"><div>${ic('edit')}Selbst eingeben<small>Zutaten, Schritte, Foto</small></div><div>${ic('image')}Foto oder Text<small>Kochbuchseite, Screenshot oder Zettel – die App füllt alles vor</small></div></div>`,
+    h: 'Eigene Rezepte hinzufügen',
+    p: `Tipp auf die <b>Kochmütze</b>. Du kannst ein Rezept selbst eintippen oder einfach eine Kochbuchseite fotografieren, einen Screenshot nehmen oder Text einfügen – Zutaten, Mengen und Schritte werden automatisch erkannt.` });
+  steps.push({ target: tab('gemerkt'),
+    ill: `<div class="tl-rec">${ph(3)}<div><b>${title(3)}</b><div class="chips"><span class="hot">${ic('mark')}Merken</span><span>${ic('users')}4 Portionen</span><span>${ic('clock')}Kochmodus</span></div></div></div>`,
+    h: 'Merken und loskochen',
+    p: `In jedem Rezept kannst du es <b>merken</b> – es landet dann unter „Gemerkt“. Portionen rechnest du mit einem Tipp um, und der <b>Kochmodus</b> führt dich Schritt für Schritt durchs Rezept, mit Timern. Nachgekocht? Lass ein Foto oder einen Kommentar da.` });
+  steps.push({ target: tab('woche'),
+    ill: `<div class="tl-week">${['Mo', 'Mi', 'Fr'].map((d, i) => `<div><b>${d}</b>${ph(i)}<span>${title(i)}</span></div>`).join('')}</div>`,
+    h: 'Die Woche planen',
+    p: `Im Rezept auf das ${ic('cal')} <b>Kalender-Symbol</b> tippen und einen Tag wählen. Im Wochenplan siehst du alles auf einen Blick – und mit einem Tipp kommen alle Zutaten der Woche auf die Einkaufsliste.` });
+  steps.push({ target: tab('einkauf'),
+    ill: `<div class="tl-shop"><h4>Obst & Gemüse</h4><div class="ok"><i></i>2 Zwiebeln</div><div><i></i>1 Bund Basilikum</div><h4>Kühlregal</h4><div><i></i>200 g Feta</div></div>`,
+    h: 'Einkaufsliste nach Gängen',
+    p: `Zutaten aus Rezepten landen automatisch auf der Liste – passend zu deinen Portionen und sortiert nach den Gängen im Supermarkt. Im Laden einfach abhaken.` });
+  if (SOCIAL) steps.push({ target: () => vis('#acctBtn'),
+    ill: `<div class="tl-prof">${avatar(S.uid, 'xl')}<div class="row"><span class="hot">${ic('plus')}Folgen</span><span>${ic('share')}Einladen</span></div></div>`,
+    h: 'Dein Profil und deine Freunde',
+    p: `Über das Personen-Symbol oben kommst du zu deinem <b>Profil</b>: Profilbild, ein paar Sätze über dich, deine Rezepte. Auf den Profilen der anderen tippst du <b>Folgen</b>.${S.canPost ? ` Unter <b>Freunde einladen</b> schickst du eine Einladung per Mail oder teilst den Link direkt in WhatsApp & Co.` : ''}` });
+  steps.push({ ill: `<div class="tl-done"><img src="icons/logo-symbol.png" alt=""></div>`,
+    h: 'Fertig – guten Appetit!',
+    p: `Die Tour kannst du jederzeit nochmal ansehen: unten auf deinem Profil oder im Konto-Menü.`, last: true });
+  return steps;
+}
+function startTour() {
+  if (TOUR) return;
+  closeSheet();
+  TOUR = { i: 0, steps: tourSteps() };
+  let el = $('#tour'); if (!el) { el = document.createElement('div'); el.id = 'tour'; document.body.appendChild(el); }
+  window.addEventListener('resize', placeTour); window.addEventListener('scroll', placeTour, true);
+  drawTour();
+}
+function endTour() {
+  if (!TOUR) return;
+  TOUR = null; LS.set(tourKey(), 1);
+  window.removeEventListener('resize', placeTour); window.removeEventListener('scroll', placeTour, true);
+  const el = $('#tour'); if (el) el.remove();
+}
+function drawTour() {
+  const t = TOUR, st = t.steps[t.i], n = t.steps.length;
+  $('#tour').innerHTML = `<div class="tback"></div><div class="tspot hide"></div>
+    <div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tH">
+      <div class="thead"><span>${t.i + 1} von ${n}</span>${st.last ? '' : `<button class="tskip" data-t="skip" aria-label="Tour beenden">${ic('x')}Tour beenden</button>`}</div>
+      <div class="tl">${st.ill}</div>
+      <h2 id="tH">${st.h}</h2><p>${st.p}</p>
+      <div class="tfoot"><div class="tdots" aria-label="Schritt ${t.i + 1} von ${n}">${t.steps.map((_, k) => `<i class="${k === t.i ? 'on' : ''}"></i>`).join('')}</div>
+        ${t.i ? `<button class="btn ghost sm" data-t="prev" aria-label="Zurück">${ic('left')}</button>` : ''}
+        ${st.btn ? `<button class="btn pri" data-t="install">${ic('plus')}${st.btn}</button><button class="btn sm" data-t="next">Später</button>` : `<button class="btn pri" data-t="next">${st.last ? 'Los geht’s' : t.i ? 'Weiter' : 'Tour starten'}</button>`}
+      </div>
+    </div>`;
+  const target = st.target && st.target();
+  if (target) target.scrollIntoView({ block: 'nearest', behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+  placeTour();
+}
+function placeTour() {
+  if (!TOUR) return;
+  const st = TOUR.steps[TOUR.i], spot = $('#tour .tspot'), back = $('#tour .tback'), card = $('#tour .tcard');
+  if (!spot || !card) return;
+  const target = st.target && st.target(), r = target && target.getBoundingClientRect();
+  const vh = window.innerHeight, ch = card.offsetHeight, m = 12;
+  if (r && r.width) {
+    const pad = 6;
+    Object.assign(spot.style, { top: r.top - pad + 'px', left: r.left - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+    spot.classList.remove('hide'); back.classList.remove('dim');
+    const below = r.bottom + pad + m, above = r.top - pad - m - ch;
+    const fixed = !!target.closest('#tabbar,#top');
+    if (r.top + r.height / 2 > vh / 2 && above >= m) card.style.top = above + 'px';
+    else if (below + ch <= vh - m) card.style.top = below + 'px';
+    else if (above >= m) card.style.top = above + 'px';
+    else if (!TOUR.scrolled && !fixed) { TOUR.scrolled = true; window.scrollBy(0, r.top - (window.innerWidth < 900 ? 70 : 90)); return placeTour(); }
+    else card.style.top = Math.max(m, (vh - ch) / 2) + 'px';
+  } else {
+    spot.classList.add('hide'); back.classList.add('dim');
+    card.style.top = Math.max(m, (vh - ch) / 2) + 'px';
+  }
+}
+async function tourAct(a) {
+  if (!TOUR) return;
+  if (a === 'skip') return endTour();
+  if (a === 'prev') { TOUR.i = Math.max(0, TOUR.i - 1); TOUR.scrolled = false; return drawTour(); }
+  if (a === 'install') {
+    if (installEvt) { const ev = installEvt; installEvt = null; try { await ev.prompt(); const c = await ev.userChoice; if (c && c.outcome === 'accepted') toast('Wird installiert …'); } catch {} }
+    a = 'next';
+  }
+  if (a === 'next') { if (TOUR.i >= TOUR.steps.length - 1) return endTour(); TOUR.i++; TOUR.scrolled = false; drawTour(); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('#tour [data-t]'); if (b) { e.preventDefault(); e.stopPropagation(); tourAct(b.dataset.t); } else if (e.target.closest('#tour')) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('keydown', e => {
+  if (!TOUR) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); endTour(); }
+  else if (e.key === 'ArrowRight') tourAct('next');
+  else if (e.key === 'ArrowLeft') tourAct('prev');
+}, true);
+function maybeTour() {
+  if (TOUR || !S.uid || S.needLogin || S.editing || S.loading || S.cook || (SOCIAL && S.pending)) return;
+  if ($('#layer').innerHTML || route().v !== 'home') return;
+  if (LS.get(tourKey(), 0)) return;
+  startTour();
+}
 function accountSheet() {
   const roleName = { admin: 'Admin', member: 'Mitglied', pending: 'Mitglied', blocked: 'gesperrt' };
   const people = (S.profiles || []).filter(p => p.id !== S.uid).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
@@ -1898,6 +2128,7 @@ function accountSheet() {
     ${SOCIAL && S.isOwner ? `
       <button class="choice" data-a="nav" data-to="pruefen" style="margin-top:10px"><span class="ic" style="background:var(--accent-soft);color:var(--accent)">${ic('check')}</span><span><b>Prüfen & Einstellungen${(S.review || []).length ? ` (${S.review.length})` : ''}</b><small>${(S.review || []).length ? 'Neue Rezepte warten auf deine Freigabe' : 'Nichts offen'} · Prüfung ${S.pruefen ? 'an' : 'aus'}${S.kiRegeln ? ' · eigene KI-Regeln' : ''}</small></span></button>
       ${people.length ? `<div class="subh"><span>Köch:innen (${people.length})</span></div><div class="slist">${people.slice(0, 200).map(p => row(p, p.role === 'blocked' ? `<button class="btn sm" data-a="approve" data-id="${esc(p.id)}">Entsperren</button>` : p.role === 'admin' ? '' : `<button class="btn sm ghost danger" data-a="block" data-id="${esc(p.id)}">Sperren</button>`)).join('')}</div>` : ''}` : ''}
+    <button class="choice" data-a="tour" style="margin-top:10px"><span class="ic" style="background:var(--lemon-soft,var(--surface2));color:var(--ink)">${ic('spark')}</span><span><b>App-Tour ansehen</b><small>Alle Funktionen nochmal kurz erklärt – auch: App auf den Homescreen holen</small></span></button>
     <div class="sacts"><button class="btn ghost" data-a="importFile">Importieren</button><button class="btn ghost" data-a="export">Exportieren</button><button class="btn" data-a="logout">Abmelden</button></div>
     ${SOCIAL && !S.isOwner ? `<div style="text-align:center;margin-top:14px"><button class="btn sm ghost" data-a="delAccount" style="color:var(--muted)">Konto löschen</button></div>` : ''}`);
 }
@@ -2495,6 +2726,7 @@ document.addEventListener('click', async e => {
     case 'cmDel': { const who = el.dataset.author; if (!(await ask('Kommentar löschen?', 'Der Kommentar wird für alle entfernt.', 'Löschen', true))) return; delComment(id, who); break; }
     case 'share': { const r = findRecipe(id); if (!r) return;
       { const url = location.origin + location.pathname + '#r-' + r.id; if (navigator.share) { try { await navigator.share({ title: r.title, text: r.title + ' – auf Was Koch Ich', url }); } catch {} } else copyText(r.title + ' – ' + url, 'Link zum Rezept'); } break; }
+    case 'tour': startTour(); break;
     case 'account': if (!S.uid) { requireLogin('', 'login'); break; } accountSheet(); break;
     case 'logout': closeSheet(); await sb.auth.signOut(); break;
     case 'recheckDummy': break;
