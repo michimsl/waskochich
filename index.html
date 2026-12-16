@@ -521,6 +521,7 @@ button.pstat:hover span{color:var(--ink)}
 .pwwrap{position:relative;display:block}.pwwrap .inp{padding-right:48px;width:100%}
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px}
 .pweye:hover{color:var(--ink)}.pweye .i{width:20px;height:20px}
+.impthumbs .docthumb span{display:grid;place-items:center;align-content:center;gap:2px;width:100%;height:100%;background:var(--surface2);border-radius:inherit;text-align:center;padding:4px;font-size:11px;line-height:1.2}.impthumbs .docthumb .i{width:20px;height:20px;color:var(--accent)}.impthumbs .docthumb small{color:var(--muted);word-break:break-word}
 .pmatch{margin:4px 0 6px}.pmatch .sitem:last-child{border-bottom:0}
 .pmlink{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
 .pmlink .nm{display:flex;flex-direction:column;font-weight:700;min-width:0}.pmlink small{font-weight:500;color:var(--muted);font-size:12.5px}
@@ -1132,6 +1133,16 @@ function render() {
 
 function profileHTML(id) {
   const back = `<a class="back" href="#">${ic('left')}Alle Rezepte</a>`;
+  if (sb && !S.uid) {
+    const known = (S.profiles || []).some(p => p.id === id) || S.recipesBy[id];
+    const list = S.recipes.filter(r => r.author === id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!known && !S.loading) return back + `<div class="empty"><div class="big">Profil nicht gefunden</div><a class="btn" href="#">Zur Übersicht</a></div>`;
+    return `${back}
+    <section class="prof">${avatar(id, 'xl')}<div class="pmain"><h1>${esc(pname(id))}</h1>
+      <div class="note" style="align-items:center;margin-top:10px">${ic('users')}<div style="flex:1">Profile, Follower und Abos siehst du, sobald du ein kostenloses Konto hast.</div></div>
+      <div class="pacts"><button class="btn pri" data-a="login" data-id="signup">Konto anlegen</button><button class="btn ghost" data-a="login" data-id="login">Anmelden</button></div></div></section>
+    ${list.length ? profGridHTML(id, list, likeCounts()) : ''}`;
+  }
   const known = (S.profiles || []).some(p => p.id === id) || S.recipesBy[id];
   if (!known) return back + (S.loading ? `<div class="skel" style="height:160px"></div>` : `<div class="empty"><div class="big">Profil nicht gefunden</div><p>Vielleicht gibt es dieses Konto nicht mehr.</p><a class="btn" href="#">Zur Übersicht</a></div>`);
   const me = id === S.uid, name = me ? (S.myName || 'Ich') : pname(id), bio = bioOf(id);
@@ -1163,6 +1174,7 @@ function profGridHTML(id, list, lc) {
   return chips + `<div class="grid">${shown.map(r => cardHTML(r, lc)).join('')}</div>`;
 }
 function followSheet(which, id) {
+  if (!S.uid) { requireLogin('Um Follower und Abos zu sehen', 'signup'); return; }
   const ids = which === 'followers' ? followersOf(id) : followingOf(id);
   const name = id === S.uid ? 'Dir' : pname(id);
   const title = which === 'followers' ? (id === S.uid ? 'Deine Follower' : 'Follower von ' + name) : (id === S.uid ? 'Du folgst' : name + ' folgt');
@@ -1332,7 +1344,7 @@ function gridHTML(fav) {
   return ppl + (ppl ? `<div class="subh pmhead"><span>Rezepte</span></div>` : '') + `<div class="grid">${list.map(r => cardHTML(r, lc)).join('')}</div>`;
 }
 function peopleMatchHTML() {
-  if (!SOCIAL) return '';
+  if (!SOCIAL || !S.uid) return '';
   const q = norm(S.filter.q || '').trim(); if (q.length < 2) return '';
   const terms = q.split(/\s+/).filter(Boolean);
   const ids = Object.keys(S.ps || {}).filter(id => id !== EX && S.ps[id] && S.ps[id].name && (!S.profiles || !S.profiles.length || (S.profiles.find(p => p.id === id) || {}).role !== 'blocked'))
@@ -1967,7 +1979,7 @@ async function loadAll() {
     sb.from('likes').select('user_id,recipe_id'),
     sb.from('comments').select('id,recipe_id,user_id,text,image_path,created_at').order('created_at'),
     sb.from('app_settings').select('*').eq('id', 1).maybeSingle(),
-    sb.from('follows').select('follower_id,followee_id'),
+    S.uid ? sb.from('follows').select('follower_id,followee_id') : Promise.resolve({ data: [], error: { message: 'nur für Mitglieder' } }),
     S.uid ? sb.from('cook_log').select('recipe_id,day,source').eq('user_id', S.uid) : Promise.resolve({ data: [], error: { message: 'gast' } })
   ]);
   S.logOk = !cl.error; if (S.logOk) S.cookLog = (cl.data || []).filter(x => x.recipe_id);
@@ -2227,9 +2239,9 @@ function tourSteps() {
     h: 'Was kochen die anderen?',
     p: `Auf der Startseite siehst du die Rezepte aller Mitglieder. Tippst du oben auf ein Profilbild, siehst du nur die Gerichte dieser Person – unter <b>Abos</b> alles von den Leuten, denen du folgst. Die Suche findet Gerichte, Zutaten und Personen.` });
   if (S.canPost) steps.push({ target: () => vis('#tabPlus', '#main .hero [data-a="new"]'),
-    ill: `<div class="tl-opts"><div>${ic('edit')}Selbst eintippen<small>Zutaten, Schritte, Foto</small></div><div>${ic('image')}Foto oder Text<small>Kochbuch, Screenshot oder Notizzettel</small></div></div>`,
+    ill: `<div class="tl-opts"><div>${ic('edit')}Selbst eintippen<small>Zutaten, Schritte, Foto</small></div><div>${ic('image')}Foto oder Text<small>Foto, PDF, Word oder Screenshot</small></div></div>`,
     h: 'Eigene Rezepte anlegen',
-    p: `Tipp auf die <b>Kochmütze</b>. Du kannst ein Rezept abtippen oder einfach eine Kochbuchseite fotografieren, einen Screenshot machen oder Text einfügen. Zutaten, Mengen und Schritte trägt die App dann selbst ein.<span class="tnote">${ic('heart')}<span><b>Bitte fair bleiben:</b> Übernimm fremde Rezepte nicht eins zu eins. Mach dein eigenes daraus – mit deinen Mengen, deinen Tricks, deinen Worten und deinen Fotos.</span></span>` });
+    p: `Tipp auf die <b>Kochmütze</b>. Du kannst ein Rezept abtippen oder einfach eine Kochbuchseite fotografieren, ein PDF oder Word-Dokument hochladen, einen Screenshot machen oder Text einfügen. Zutaten, Mengen und Schritte trägt die App dann selbst ein.<span class="tnote">${ic('heart')}<span><b>Bitte fair bleiben:</b> Übernimm fremde Rezepte nicht eins zu eins. Mach dein eigenes daraus – mit deinen Mengen, deinen Tricks, deinen Worten und deinen Fotos.</span></span>` });
   steps.push({ target: tab('gemerkt'),
     ill: `<div class="tl-rec">${ph(3)}<div><b>${title(3)}</b><div class="chips"><span class="hot">${ic('mark')}Merken</span><span>${ic('users')}4 Portionen</span><span>${ic('clock')}Kochmodus</span></div></div></div>`,
     h: 'Merken und nachkochen',
@@ -2670,27 +2682,92 @@ function addSheet() {
     ${true ? `<button class="choice" data-a="import"><span class="ic" style="background:var(--herb-soft);color:var(--herb)">${ic('spark')}</span><span><b>Aus Foto oder Text importieren</b><small>Kochbuchseite abfotografieren oder Text einfügen – die App füllt das Formular vor</small></span></button>` : ''}
     <div class="sacts"><button class="btn ghost" data-a="close">Abbrechen</button></div>`);
 }
-let impImgs = [];
+let impImgs = [], impDocs = [];
+/* Dateien lesen: Word (.docx), OpenDocument (.odt), Text – ohne Zusatz-Bibliothek */
+const fileKind = f => { const n = (f.name || '').toLowerCase(), t = f.type || '';
+  if (t === 'application/pdf' || n.endsWith('.pdf')) return 'pdf';
+  if (n.endsWith('.docx') || t.includes('wordprocessingml')) return 'docx';
+  if (n.endsWith('.odt') || t.includes('opendocument.text')) return 'odt';
+  if (n.endsWith('.rtf') || t.includes('rtf')) return 'rtf';
+  if (t.startsWith('text/') || /\.(txt|md|text)$/.test(n)) return 'txt';
+  return ''; };
+async function unzipEntry(buf, name) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf);
+  let e = -1; for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('zip');
+  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true), dec = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), fl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    const fn = dec.decode(u8.subarray(p + 46, p + 46 + fl));
+    if (fn === name) {
+      const lfl = v.getUint16(off + 26, true), lxl = v.getUint16(off + 28, true), start = off + 30 + lfl + lxl, data = u8.subarray(start, start + csize);
+      if (method === 0) return dec.decode(data);
+      if (method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('zip');
+      const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(ds).text();
+    }
+    p += 46 + fl + xl + cl;
+  }
+  throw new Error('zip');
+}
+const xmlText = (xml, para) => xml.replace(new RegExp(`</(${para})>`, 'g'), '\n').replace(/<(w:tab|text:tab)\/>/g, ' ').replace(/<w:br\/>|<text:line-break\/>/g, '\n').replace(/<[^>]+>/g, '')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+async function fileText(f, kind) {
+  if (kind === 'txt') return await f.text();
+  if (kind === 'rtf') return (await f.text()).replace(/\\par[d]?/g, '\n').replace(/\{\\\*[^}]*\}|\\'[0-9a-f]{2}|\\[a-z]+-?\d* ?|[{}]/gi, '');
+  const buf = await f.arrayBuffer();
+  if (kind === 'docx') return xmlText(await unzipEntry(buf, 'word/document.xml'), 'w:p');
+  if (kind === 'odt') return xmlText(await unzipEntry(buf, 'content.xml'), 'text:p|text:h');
+  return '';
+}
 function importSheet() {
-  impImgs = [];
+  impImgs = []; impDocs = [];
   const ai = !!S.sample, canImg = ai ? S.sampleImages : true;
   sheet(`<h2>Rezept importieren</h2>
-    <p class="lead">${ai ? 'Fotografier eine Kochbuchseite oder einen Zettel, nimm einen Screenshot – oder füg Text ein. Claude liest alles und sortiert Zutaten, Mengen und Schritte.' : 'Fotografier eine Kochbuchseite, nimm einen Screenshot oder füg Text ein. Die App liest den Text und füllt das Formular vor – du prüfst danach kurz.'}</p>
+    <p class="lead">${ai ? 'Fotografier eine Kochbuchseite, lade ein PDF oder Word-Dokument hoch, nimm einen Screenshot – oder füg Text ein. Claude liest alles und sortiert Zutaten, Mengen und Schritte.' : 'Fotografier eine Kochbuchseite, nimm einen Screenshot oder füg Text ein. Die App liest den Text und füllt das Formular vor – du prüfst danach kurz.'}</p>
     ${SOCIAL ? `<div class="note" style="margin:0 0 14px">${ic('heart')}<div><b>Bitte fair bleiben:</b> Übernimm fremde Rezepte nicht eins zu eins. Mach dein eigenes daraus – mit deinen Mengen, Tricks, Worten und Fotos.</div></div>` : ''}
     ${canImg ? `<div class="impgrid">
         <label class="impopt" for="impCam">${ic('image')}<b>Foto aufnehmen</b><small>mit der Kamera</small></label>
-        <label class="impopt" for="impFiles">${ic('copy')}<b>Bilder wählen</b><small>Galerie, Screenshots</small></label>
+        <label class="impopt" for="impFiles">${ic('copy')}<b>Datei wählen</b><small>${ai ? 'Fotos, Screenshots, PDF, Word' : 'Fotos, Screenshots, Word, Text'}</small></label>
       </div>
-      <input type="file" id="impCam" accept="image/*" capture="environment" class="vh"><input type="file" id="impFiles" accept="image/*" multiple class="vh">
+      <input type="file" id="impCam" accept="image/*" capture="environment" class="vh"><input type="file" id="impFiles" accept="image/*,application/pdf,.pdf,.docx,.odt,.txt,.md,.rtf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text" multiple class="vh">
       <div class="impthumbs" id="impThumbs"></div>
       <div class="impor">oder Text</div>` : `<div class="note warn" style="margin:0 0 12px">${ic('bell')}<div>Bilder kann Claude in dieser Ansicht gerade nicht lesen. Text einfügen funktioniert – oder öffne die App in Chrome oder Safari.</div></div>`}
     <textarea class="inp" data-mic="text" id="impText" rows="${canImg ? 5 : 8}" placeholder="Rezept hier einfügen… (Bilder kannst du auch direkt hier hineinkopieren)"></textarea>
     <div id="impStatus" class="hint" style="margin-top:10px"></div>
     <div class="sacts"><button class="btn ghost" data-a="close">Abbrechen</button><button class="btn pri" id="impGo">${ic('spark')}${ai ? 'Rezept erkennen' : 'Text lesen & übernehmen'}</button></div>`);
   const max = 6;
-  const drawThumbs = () => { const t = $('#impThumbs'); if (!t) return; t.innerHTML = impImgs.map((f, i) => `<figure><img src="${URL.createObjectURL(f)}" alt=""><button type="button" data-imgrm="${i}" aria-label="Bild entfernen">${ic('x')}</button></figure>`).join('');
-    t.querySelectorAll('[data-imgrm]').forEach(b => b.onclick = () => { impImgs.splice(+b.dataset.imgrm, 1); drawThumbs(); }); };
-  const addFiles = list => { if (!canImg) return; const imgs = [...list].filter(f => f.type.startsWith('image/')); if (!imgs.length) return false; impImgs = [...impImgs, ...imgs].slice(0, max); drawThumbs(); if (impImgs.length >= max) toast(`Höchstens ${max} Bilder pro Rezept`); return true; };
+  const drawThumbs = () => { const t = $('#impThumbs'); if (!t) return;
+    t.innerHTML = impImgs.map((f, i) => `<figure><img src="${URL.createObjectURL(f)}" alt=""><button type="button" data-imgrm="${i}" aria-label="Bild entfernen">${ic('x')}</button></figure>`).join('')
+      + impDocs.map((f, i) => `<figure class="docthumb"><span>${ic('book')}<b>PDF</b><small>${esc(f.name.replace(/\.pdf$/i, '').slice(0, 28))}</small></span><button type="button" data-docrm="${i}" aria-label="PDF entfernen">${ic('x')}</button></figure>`).join('');
+    t.querySelectorAll('[data-imgrm]').forEach(b => b.onclick = () => { impImgs.splice(+b.dataset.imgrm, 1); drawThumbs(); });
+    t.querySelectorAll('[data-docrm]').forEach(b => b.onclick = () => { impDocs.splice(+b.dataset.docrm, 1); drawThumbs(); }); };
+  const addFiles = list => {
+    if (!canImg) return false;
+    const all = [...list]; let used = false;
+    const imgs = all.filter(f => f.type.startsWith('image/'));
+    if (imgs.length) { impImgs = [...impImgs, ...imgs].slice(0, max); used = true; if (impImgs.length >= max) toast(`Höchstens ${max} Bilder pro Rezept`); }
+    for (const f of all.filter(f => !f.type.startsWith('image/'))) {
+      const kind = fileKind(f);
+      if (kind === 'pdf') {
+        if (!ai) { toast('PDFs kann nur die Rezept-Erkennung mit Claude lesen.'); continue; }
+        if (f.size > 10 * 1024 * 1024) { toast('Die PDF ist zu groß (höchstens 10 MB).'); continue; }
+        if (impDocs.length >= 2) { toast('Höchstens 2 PDFs pro Rezept'); continue; }
+        impDocs.push(f); used = true;
+      } else if (kind) {
+        used = true;
+        const st = $('#impStatus'); if (st) st.textContent = `Lese „${f.name}“ …`;
+        fileText(f, kind).then(txt => {
+          const ta = $('#impText'); if (!ta) return;
+          txt = (txt || '').replace(/\n{3,}/g, '\n\n').trim();
+          if (!txt) { if (st) st.textContent = `In „${f.name}“ wurde kein Text gefunden.`; return; }
+          ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + txt.slice(0, 50000);
+          if (st) st.textContent = `Text aus „${f.name}“ übernommen.`;
+        }).catch(() => { if (st) st.textContent = `„${f.name}“ konnte nicht gelesen werden. Kopier den Text am besten direkt hier hinein.`; });
+      } else toast(/\.doc$/i.test(f.name) ? 'Alte .doc-Dateien gehen leider nicht – speichere sie als .docx oder PDF.' : `„${f.name}“ kann die App nicht lesen.`);
+    }
+    drawThumbs(); return used;
+  };
   ['impCam', 'impFiles'].forEach(id => { const el = $('#' + id); if (el) el.onchange = () => { addFiles(el.files); el.value = ''; }; });
   $('#impText').addEventListener('paste', e => { const files = [...(e.clipboardData && e.clipboardData.files || [])]; if (files.length && addFiles(files)) e.preventDefault(); });
   const sh = $('#layer .sheet'); sh.addEventListener('dragover', e => e.preventDefault()); sh.addEventListener('drop', e => { e.preventDefault(); addFiles(e.dataTransfer.files); });
@@ -2742,8 +2819,8 @@ async function localImport() {
   } catch (e) { go.disabled = false; go.innerHTML = ic('spark') + 'Nochmal versuchen'; st.textContent = (e && e.message) || 'Das hat nicht geklappt.'; }
 }
 async function runImport() {
-  const text = $('#impText').value.trim(), files = impImgs.slice();
-  if (!text && !files.length) return toast('Füge einen Text ein oder wähle ein Foto');
+  const text = $('#impText').value.trim(), files = impImgs.slice(), docs = impDocs.slice();
+  if (!text && !files.length && !docs.length) return toast('Füge einen Text ein oder wähle ein Foto oder eine Datei');
   const go = $('#impGo'), st = $('#impStatus');
   go.disabled = true; go.innerHTML = '<span class="spin"></span>Claude liest…'; st.textContent = 'Das dauert meist 10–40 Sekunden.';
   try {
@@ -2751,7 +2828,7 @@ async function runImport() {
     const max = (lim && lim.images && lim.images.maxCount) || 4;
     const blobs = files.length ? await Promise.all(files.slice(0, max).map(f => shrink(f, 1800, .86))) : [];
     const prompt = `Du extrahierst Kochrezepte für eine deutschsprachige Rezept-App.
-Lies das folgende Material${blobs.length ? ' (Text und/oder die beigefügten Fotos eines Rezepts)' : ''} und gib GENAU EIN JSON-Objekt zurück, ohne weiteren Text:
+Lies das folgende Material${blobs.length || docs.length ? ` (Text und/oder ${[blobs.length ? 'die beigefügten Fotos' : '', docs.length ? 'das beigefügte PDF-Dokument' : ''].filter(Boolean).join(' und ')} eines Rezepts; enthält ein Dokument mehrere Rezepte, nimm das erste vollständige)` : ''} und gib GENAU EIN JSON-Objekt zurück, ohne weiteren Text:
 {"title": string, "description": string (ein Satz), "category": string, "tags": string[], "servings": number|null, "prepTime": number|null (Minuten), "cookTime": number|null (Minuten), "difficulty": "einfach"|"mittel"|"anspruchsvoll", "ingredients": [{"amount": number|null, "amountMax": number|null, "unit": string, "name": string, "group": string}], "steps": string[], "notes": string, "source": string${blobs.length ? ', "dishPhoto": number|null, "dishBox": [number, number, number, number]|null' : ''}}
 Regeln:
 - Alles auf Deutsch (übersetzen, falls nötig). US-Einheiten in metrische umrechnen (cups → ml oder g, oz → g, °F → °C).
@@ -2767,7 +2844,7 @@ Zusätzliche Regeln (haben Vorrang vor den Regeln oben, das JSON-Format bleibt g
 ${S.kiRegeln.trim().slice(0, 4000)}` : ''}
 ${text ? '\nMaterial:\n"""\n' + text.slice(0, 60000) + '\n"""' : ''}`;
     impCtl = new AbortController();
-    const opts = { modelTier: 'default', signal: impCtl.signal }; if (blobs.length) opts.images = blobs;
+    const opts = { modelTier: 'default', signal: impCtl.signal }; if (blobs.length) opts.images = blobs; if (docs.length) opts.docs = docs;
     const res = await S.sample.json(prompt, opts);
     if (!res || typeof res !== 'object' || !res.title) throw { code: 'invalid_json' };
     const d = {
@@ -2800,8 +2877,11 @@ ${text ? '\nMaterial:\n"""\n' + text.slice(0, 60000) + '\n"""' : ''}`;
       : c === 'sampling_disabled' ? 'Claude ist für diese App nicht freigegeben. Du kannst das Rezept trotzdem selbst eingeben.'
       : c === 'rate_limited' ? 'Gerade zu viele Anfragen – versuch es in einer Minute erneut.'
       : c === 'image_rejected' ? 'Ein Foto konnte nicht gelesen werden. Probier ein anderes.'
+      : c === 'doc_rejected' ? 'Die PDF ist zu groß oder beschädigt. Probier eine kleinere Datei oder Screenshots der Seiten.'
+      : c === 'unreachable' ? 'Die Rezept-Erkennung war gerade nicht erreichbar. Bitte versuch es gleich noch einmal.'
       : c === 'invalid_json' || c === 'empty_completion' ? 'Daraus ließ sich kein Rezept erkennen. Ist der Text vollständig?'
-      : c === 'cancelled' ? '' : 'Das hat nicht geklappt. Bitte versuch es noch einmal.';
+      : c === 'cancelled' ? '' : `Das hat nicht geklappt (${esc(String(c || (e && e.message) || 'unbekannt'))}${e && e.status ? ', ' + e.status : ''}). Bitte versuch es noch einmal.`;
+    if (c !== 'cancelled') console.warn('Import fehlgeschlagen', e);
     if (c === 'sampling_disabled') { S.sample = null; }
   }
 }
@@ -2822,14 +2902,17 @@ const blobB64 = b => new Promise((res, rej) => { const fr = new FileReader(); fr
 async function kiJson(prompt, opts = {}) {
   const images = [];
   for (const b of (opts.images || [])) images.push({ media_type: b.type || 'image/jpeg', data: await blobB64(b) });
-  const { data, error } = await sb.functions.invoke('rezept-erkennen', { body: { prompt, images } });
+  const docs = [];
+  for (const d of (opts.docs || [])) docs.push({ media_type: 'application/pdf', data: await blobB64(d) });
+  const { data, error } = await sb.functions.invoke('rezept-erkennen', { body: { prompt, images, docs } });
   if (error) {
     let code = 'upstream', limit = null;
     const ctx = error.context;
     if (ctx && ctx.status === 404) code = 'not_set_up';
     else if (ctx && typeof ctx.json === 'function') { try { const j = await ctx.json(); code = j.error || code; limit = j.limit || null; } catch {} }
-    else if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') code = navigator.onLine ? 'not_set_up' : 'offline';
-    throw { code, limit };
+    else if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') code = navigator.onLine ? 'unreachable' : 'offline';
+    console.warn('Rezept-Erkennung', error.name, ctx && ctx.status, code);
+    throw { code, limit, status: ctx && ctx.status };
   }
   if (data && typeof data.remaining === 'number') S.kiRest = data.remaining;
   return data && data.result;
