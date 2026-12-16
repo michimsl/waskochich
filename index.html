@@ -510,6 +510,12 @@ button.pstat:hover span{color:var(--ink)}
 .avpick{position:relative;flex:none;border-radius:50%;padding:0;background:none;border:0;cursor:pointer}
 .avpick .avcam{position:absolute;right:0;bottom:0;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:2px solid var(--surface)}
 .avpick .avcam .i{width:16px;height:16px}
+.tagrow{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.tagh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.tagh .muted{font-size:13px}
+.tagacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tagacts .inp{flex:1 1 180px;min-width:0;height:38px}
+.pwwrap{position:relative;display:block}.pwwrap .inp{padding-right:48px;width:100%}
+.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px}
+.pweye:hover{color:var(--ink)}.pweye .i{width:20px;height:20px}
 /* einkauf nach gängen */
 .aisle{display:flex;align-items:baseline;gap:8px;margin:20px 4px 8px;font-weight:700;font-size:15px}
 .aisle small{color:var(--muted);font-weight:600;font-size:13px}
@@ -604,7 +610,7 @@ const P = {
   x:'<path d="M18 6 6 18M6 6l12 12"/>', left:'<path d="m15 18-6-6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>',
   cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/>',
   chef:'<path d="M6 13.9A4 4 0 0 1 7.5 6a5 5 0 0 1 9 0A4 4 0 0 1 18 13.9V20H6z"/><path d="M6 17h12"/>',
-  check:'<path d="M20 6 9 17l-5-5"/>', camera:'<path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/>', image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', share:'<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>', eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff:'<path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', camera:'<path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/>', image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
   pen:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
   timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>', list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   play:'<path d="M6 4l14 8-14 8z"/>', book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20"/>',
@@ -1029,7 +1035,7 @@ function profileHTML(id) {
       <div class="pstats">${stat(list.length, list.length === 1 ? 'Rezept' : 'Rezepte')}${S.followsOk ? stat(fers, 'Follower', 'followers') + stat(fing, 'folgt', 'following') : ''}${stat(likes, likes === 1 ? 'Like' : 'Likes')}</div>
       <div class="pacts">
         ${me ? `<button class="btn" data-a="editProfile">${ic('edit')}Profil bearbeiten</button>${S.canPost ? `<button class="btn pri" data-a="invite">${ic('users')}Freunde einladen</button>` : ''}` : S.followsOk && !S.blocked && id !== EX ? `<button class="btn ${on ? '' : 'pri'}" data-a="follow" data-id="${esc(id)}">${ic(on ? 'check' : 'plus')}${on ? 'Folge ich' : 'Folgen'}</button>` : ''}
-        <button class="btn ghost" data-a="shareProfile" data-id="${esc(id)}">${ic('copy')}Link kopieren</button>
+        <button class="btn ghost" data-a="shareProfile" data-id="${esc(id)}">${ic('share')}Teilen</button>
       </div>
     </div>
   </section>
@@ -1064,15 +1070,19 @@ async function setAvatar(file) {
     if ($('.avrow')) accountSheet(); render();
   } catch (e) { toast('Das hat nicht geklappt' + (e && e.message && /avatar_path/.test(e.message) ? ' – die Datenbank braucht noch das neue Skript.' : '.')); }
 }
+async function shareLink(text, url, what) {
+  if (navigator.share) { try { await navigator.share({ title: 'Was Koch Ich', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  copyText(text + ' ' + url, what);
+}
 function inviteSheet() {
   sheet(`<h2>Freunde einladen</h2>
     <p class="lead">Je mehr Leute mitkochen, desto mehr gibt's zu entdecken. Trag die E-Mail-Adresse ein – wir schicken eine Einladung mit deinem Namen.</p>
     <form id="inviteForm" class="fgrid" autocomplete="off">
       <label class="f">E-Mail-Adresse<input class="inp" type="email" name="email" required maxlength="200" placeholder="freundin@beispiel.de"></label>
       <div id="inviteMsg" class="hint"></div>
-      <div class="sacts" style="margin-top:0"><button class="btn ghost" type="button" data-a="inviteCopy">${ic('copy')}Link kopieren</button><button class="btn pri" type="submit" id="inviteBtn">${ic('send')}Einladung senden</button></div>
+      <div class="sacts" style="margin-top:0"><button class="btn ghost" type="button" data-a="inviteCopy">${ic('share')}Link teilen</button><button class="btn pri" type="submit" id="inviteBtn">${ic('send')}Einladung senden</button></div>
     </form>
-    <p class="hint" style="margin-top:12px">Lieber per WhatsApp? Mit „Link kopieren“ bekommst du einen Text mit Link zu deinem Profil zum Einfügen.</p>`);
+    <p class="hint" style="margin-top:12px">Lieber per WhatsApp, Signal oder SMS? Mit „Link teilen“ wählst du direkt die App aus – der Link führt zu deinem Profil.</p>`);
   setTimeout(() => { const i = $('#inviteForm input'); if (i) i.focus(); }, 60);
 }
 function deleteAccountSheet() {
@@ -1242,7 +1252,7 @@ function detailHTML(id) {
   <section class="dhead" style="${catVars(r.category)}">
     <div class="dimg">${galleryHTML(r)}${mine && !imgSrc(r) ? `<label class="addph" for="quickImg">${ic('image')}Foto hinzufügen</label><input type="file" id="quickImg" class="vh" accept="image/*" data-id="${esc(r.id)}">` : ''}</div>
     <div class="dinfo">
-      ${!SOCIAL ? `<div style="display:flex;align-items:center;gap:10px">${r.category ? `<span class="kicker">${esc(r.category)}</span>` : ''}<span class="muted" style="font-size:13.5px">${esc(ago(r.createdAt))}</span></div>` : `<button class="author" data-a="author" data-id="${esc(r.author)}" data-go="1">${avatar(r.author, 'lg')}<span style="text-align:left"><b>${esc(mine ? 'Dein Rezept' : 'von ' + pname(r.author))}</b><small>${esc([r.category, ago(r.createdAt)].filter(Boolean).join(', '))}</small></span></button>`}
+      ${!SOCIAL ? `<div style="display:flex;align-items:center;gap:10px">${r.category ? `<span class="kicker">${esc(r.category)}</span>` : ''}<span class="muted" style="font-size:13.5px">${esc(ago(r.createdAt))}</span></div>` : `<button class="author" data-a="author" data-id="${esc(r.author)}" data-go="1">${avatar(r.author, 'lg')}<span style="text-align:left"><b>${esc(r.ownerTag && pname(r.author) !== r.ownerTag ? 'Rezept von ' + r.ownerTag : mine ? 'Dein Rezept' : 'von ' + pname(r.author))}</b><small>${esc([r.ownerTag && pname(r.author) !== r.ownerTag ? 'eingetragen von ' + (mine ? 'dir' : pname(r.author)) : '', r.category, ago(r.createdAt)].filter(Boolean).join(', '))}</small></span></button>`}
       <h1>${esc(r.title)}</h1>
       ${r.description ? `<p class="desc">${esc(r.description)}</p>` : ''}
       ${(r.tags || []).length ? `<div class="tags">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
@@ -1257,7 +1267,7 @@ function detailHTML(id) {
         ${SOCIAL ? `<button class="like ${liked ? 'on' : ''}" data-a="like" data-id="${esc(r.id)}" ${S.canPost || !S.uid ? '' : 'disabled'} title="Lecker!">${ic('heart')}${nLikes || ''}</button>` : ''}
         <button class="ibtn" data-a="fav" data-id="${esc(r.id)}" aria-label="Merken" title="${fav ? 'Gemerkt' : 'Merken'}" style="${fav ? 'color:var(--accent)' : ''}">${ic('mark', fav ? 'style="fill:currentColor"' : '')}</button>
         <button class="ibtn" data-a="planDay" data-id="${esc(r.id)}" aria-label="In den Wochenplan" title="In den Wochenplan">${ic('cal')}</button>
-        <button class="ibtn" data-a="share" data-id="${esc(r.id)}" aria-label="Als Text kopieren" title="Als Text kopieren">${ic('copy')}</button>
+        <button class="ibtn" data-a="share" data-id="${esc(r.id)}" aria-label="Teilen" title="Teilen">${ic('share')}</button>
         ${mine ? `<button class="ibtn" data-a="edit" data-id="${esc(r.id)}" aria-label="Bearbeiten" title="Bearbeiten">${ic('edit')}</button>` : ''}
         ${SOCIAL && !mine && (S.canPost || !S.uid) ? `<button class="ibtn" data-a="fork" data-id="${esc(r.id)}" aria-label="In meine Rezepte übernehmen" title="In meine Rezepte übernehmen">${ic('fork')}</button>` : ''}
         ${SOCIAL && !mine && S.isOwner ? `<button class="ibtn" data-a="modDel" data-id="${esc(r.id)}" aria-label="Rezept entfernen" title="Rezept entfernen">${ic('trash')}</button>` : ''}
@@ -1758,14 +1768,16 @@ async function loadAll() {
 function loginHTML() {
   const m = S.authMode || 'login';
   const head = { login: ['Anmelden', S.loginReason || 'Schön, dass du da bist. Mit deinem Konto siehst du, was deine Leute kochen, und hast Merkliste, Wochenplan und Einkaufsliste immer dabei.'], signup: ['Konto anlegen', (S.loginReason ? S.loginReason + ' ' : '') + 'Zeig, was bei dir auf den Tisch kommt. Kostenlos – folge Freunden, merk dir ihre Gerichte und teile deine eigenen.'], reset: ['Passwort vergessen', 'Wir schicken dir einen Link, mit dem du ein neues Passwort setzen kannst.'], invite: ['Willkommen bei Was Koch Ich!', `${esc(S.invitedBy || 'Jemand')} hat dich eingeladen. Leg noch fest, wie du heißt, und wähl ein Passwort – dann kann's losgehen.`], newpw: ['Neues Passwort', 'Wähle ein neues Passwort für dein Konto.'] }[m];
-  const f = (lbl, name, type, ac, extra = '') => `<label class="f">${lbl}<input class="inp" type="${type}" name="${name}" autocomplete="${ac}" required ${extra}></label>`;
+  const f = (lbl, name, type, ac, extra = '') => type === 'password'
+    ? `<label class="f">${lbl}<span class="pwwrap"><input class="inp" type="password" name="${name}" autocomplete="${ac}" required ${extra}><button type="button" class="pweye" data-a="pwToggle" aria-label="Passwort anzeigen" title="Passwort anzeigen">${ic('eye')}</button></span></label>`
+    : `<label class="f">${lbl}<input class="inp" type="${type}" name="${name}" autocomplete="${ac}" required ${extra}></label>`;
   return `<div class="form" style="max-width:420px;padding-top:6vh">
     <div class="empty" style="text-align:left;padding:30px 24px">
       <div class="art" style="margin:0 0 14px">${ic('chef')}</div>
       <div class="big" style="margin-top:0">${head[0]}</div>
       <p style="margin:0 0 18px;text-align:left">${head[1]}</p>
       <form id="loginForm" class="fgrid" style="margin-top:0" data-mode="${m}">
-        ${m === 'signup' || m === 'invite' ? f('Dein Name', 'name', 'text', 'nickname', 'maxlength="40" placeholder="So steht er bei deinen Rezepten"') : ''}
+        ${m === 'signup' || m === 'invite' ? f('Dein Name', 'name', 'text', 'nickname', `maxlength="40" placeholder="So steht er bei deinen Rezepten"${m === 'invite' && S.invitedName ? ` value="${esc(S.invitedName)}"` : ''}`) : ''}
         ${m !== 'newpw' && m !== 'invite' ? f('E-Mail', 'email', 'email', 'username') : ''}
         ${m === 'login' || m === 'signup' || m === 'newpw' || m === 'invite' ? f(m === 'newpw' ? 'Neues Passwort' : 'Passwort', 'password', 'password', m === 'login' ? 'current-password' : 'new-password', m === 'login' ? '' : 'minlength="8" placeholder="mindestens 8 Zeichen"') : ''}
         <div id="loginErr" class="hint" style="color:var(--accent)"></div>
@@ -1798,6 +1810,20 @@ function statusNoteHTML(r) {
   if (r.author === S.uid) return `<div class="note" style="margin:0 0 14px">${ic('clock')}<div>${r.status === 'pending' ? '<b>Wird geprüft.</b> Bis zur Freigabe siehst nur du dieses Rezept. Das geht meist schnell.' : '<b>Nicht freigegeben.</b> Wenn du das Rezept überarbeitest, wird es erneut geprüft.'}</div></div>`;
   return '';
 }
+function tagsHTML() {
+  const mine = (S.recipesBy[S.uid] || []).filter(r => r.ownerTag), by = {};
+  mine.forEach(r => (by[r.ownerTag] = by[r.ownerTag] || []).push(r));
+  const tags = Object.keys(by).sort((a, b) => a.localeCompare(b, 'de')); if (!tags.length) return '';
+  const members = (S.profiles || []).filter(p => p.id !== S.uid && p.role !== 'blocked').sort((a, b) => (a.name || '').localeCompare(b.name || '', 'de'));
+  const guess = t => { const m = members.find(p => (p.name || '').toLowerCase() === t.toLowerCase()) || members.find(p => (p.name || '').toLowerCase().split(' ')[0] === t.toLowerCase().split(' ')[0]); return m ? m.id : ''; };
+  return `<div class="subh" style="margin-top:28px"><span>Rezepte von Freunden übergeben</span></div>
+    <p class="hint" style="margin:0 0 10px">Diese Rezepte hast du beim Aussortieren als „von …“ markiert. Bis zur Übergabe stehen sie unter deinem Konto mit dem Hinweis „Rezept von …“. Übergib sie an ein Mitglied – oder lade die Person ein, dann wandern sie direkt in ihr neues Konto.</p>
+    ${tags.map(t => { const g = guess(t); return `<div class="tagrow">
+      <div class="tagh"><b>${esc(t)}</b><span class="muted">${by[t].length} ${by[t].length === 1 ? 'Rezept' : 'Rezepte'}: ${by[t].slice(0, 3).map(r => esc(r.title)).join(', ')}${by[t].length > 3 ? ' …' : ''}</span></div>
+      <div class="tagacts">${members.length ? `<select class="inp" data-tagsel="${esc(t)}"><option value="">Mitglied wählen…</option>${members.map(p => `<option value="${esc(p.id)}"${p.id === g ? ' selected' : ''}>${esc(p.name || 'Ohne Namen')}</option>`).join('')}</select><button class="btn sm dark" data-a="tagGive" data-tag="${esc(t)}">Übergeben</button>` : ''}
+        <input class="inp" type="email" placeholder="oder E-Mail zum Einladen" data-tagmail="${esc(t)}"><button class="btn sm pri" data-a="tagInvite" data-tag="${esc(t)}">${ic('send')}Einladen & übergeben</button></div>
+      <div class="hint" data-tagmsg="${esc(t)}"></div></div>`; }).join('')}`;
+}
 function reviewHTML() {
   const list = S.review || [];
   const row = r => `<div class="sitem" style="cursor:default;gap:12px;${catVars(r.category)}"><a href="#r-${esc(r.id)}" class="rvth">${phHTML(r)}</a>
@@ -1809,6 +1835,7 @@ function reviewHTML() {
     ${list.length > 1 ? `<div class="acts"><button class="btn sm" data-a="approveAll">${ic('check')}Alle freigeben</button></div>` : ''}</section>
     <label class="note" style="cursor:pointer;align-items:center"><input type="checkbox" id="pruefenTgl" ${S.pruefen ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--herb);flex:none"><div><b>Neue Rezepte vor der Veröffentlichung prüfen</b><br><span class="muted">${S.pruefen ? 'An: Neue und geänderte Rezepte von anderen erscheinen erst nach deiner Freigabe.' : 'Aus: Rezepte sind sofort für alle sichtbar. Löschen kannst du sie trotzdem jederzeit.'}</span></div></label>
     ${list.length ? `<div class="slist" style="margin-top:16px">${list.map(row).join('')}</div>` : ''}
+    ${tagsHTML()}
     ${S.kiRegeln !== null && S.sample ? `<form id="kiRegelnForm" class="fgrid" style="margin-top:28px">
       <label class="f"><b>Regeln für die Rezept-Erkennung</b><span class="muted" style="font-weight:400">Claude hält sich bei jedem erkannten Rezept zusätzlich daran – für alle Konten. Eine Regel pro Zeile.</span>
         <textarea class="inp" id="kiRegelnIn" rows="6" maxlength="4000" placeholder="z. B.&#10;Mengenangaben immer für 4 Portionen umrechnen&#10;Schritte in der Du-Form schreiben&#10;Bei Backrezepten Ober-/Unterhitze statt Umluft angeben">${esc(S.kiRegeln)}</textarea></label>
@@ -2439,12 +2466,26 @@ document.addEventListener('click', async e => {
     case 'followList': followSheet(el.dataset.list, id); break;
     case 'closeSheetGo': e.preventDefault(); closeSheet(); go(el.dataset.to || el.getAttribute('href').slice(1)); break;
     case 'delAccount': deleteAccountSheet(); break;
+    case 'tagGive': { if (!S.isOwner) break; const t = el.dataset.tag, sel = document.querySelector(`[data-tagsel="${CSS.escape(t)}"]`), to = sel && sel.value, msg = document.querySelector(`[data-tagmsg="${CSS.escape(t)}"]`);
+      if (!to) { msg.textContent = 'Wähl erst aus, an wen.'; break; }
+      el.disabled = true; const { data, error } = await sb.from('recipes').update({ owner_id: to }).eq('owner_id', S.uid).filter('recipe->>ownerTag', 'eq', t).select('id');
+      el.disabled = false; if (error) { msg.textContent = 'Das hat nicht geklappt (' + error.message + ').'; break; }
+      toast(`${(data || []).length} ${(data || []).length === 1 ? 'Rezept' : 'Rezepte'} an ${pname(to)} übergeben`); loadAll(); break; }
+    case 'tagInvite': { if (!S.isOwner) break; const t = el.dataset.tag, inp = document.querySelector(`[data-tagmail="${CSS.escape(t)}"]`), email = (inp && inp.value || '').trim(), msg = document.querySelector(`[data-tagmsg="${CSS.escape(t)}"]`);
+      if (!email) { msg.textContent = 'Trag die E-Mail-Adresse ein.'; break; }
+      el.disabled = true; msg.textContent = 'Sende Einladung…';
+      let code = null, res = null;
+      try { const { data, error } = await sb.functions.invoke('einladen', { body: { email, name: t, tag: t } }); if (error) { code = 'upstream'; const c = error.context; if (c && c.status === 404) code = 'not_set_up'; else if (c && typeof c.json === 'function') { try { code = (await c.json()).error || code; } catch {} } } else res = data; } catch { code = 'upstream'; }
+      el.disabled = false;
+      if (code) { msg.textContent = code === 'exists' ? 'Mit dieser Adresse gibt es schon ein Konto – wähl die Person oben aus und tipp auf „Übergeben“.' : code === 'bad_email' ? 'Das sieht nicht nach einer gültigen E-Mail-Adresse aus.' : 'Das hat nicht geklappt. Versuch es gleich noch einmal.'; break; }
+      toast(`Einladung an ${t} verschickt – ${res && res.moved || 0} ${res && res.moved === 1 ? 'Rezept' : 'Rezepte'} übergeben`); loadAll(); break; }
     case 'avatarPick': { if (!S.uid || !S.canPost) break; let inp = $('#avIn'); if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'avIn'; inp.hidden = true; document.body.appendChild(inp);
         inp.addEventListener('change', async () => { const f = inp.files && inp.files[0]; inp.value = ''; if (f) await setAvatar(f); }); } inp.click(); break; }
     case 'avatarDel': await setAvatar(null); break;
     case 'invite': if (!S.uid) { requireLogin('Um Freunde einzuladen'); break; } inviteSheet(); break;
-    case 'inviteCopy': copyText('Ich koche jetzt bei „Was Koch Ich“ – schau dir meine Rezepte an und zeig mir deine: ' + location.origin + location.pathname + (S.uid ? '#u-' + S.uid : ''), 'Einladung'); break;
-    case 'shareProfile': copyText(location.origin + location.pathname + '#u-' + id, 'Link zum Profil'); break;
+    case 'pwToggle': { e.preventDefault(); const inp = el.parentElement.querySelector('input'); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.innerHTML = ic(show ? 'eyeoff' : 'eye'); el.setAttribute('aria-label', show ? 'Passwort verbergen' : 'Passwort anzeigen'); el.title = el.getAttribute('aria-label'); inp.focus(); break; }
+    case 'inviteCopy': await shareLink('Ich koche jetzt bei „Was Koch Ich“ – schau dir meine Rezepte an und zeig mir deine!', location.origin + location.pathname + (S.uid ? '#u-' + S.uid : ''), 'Einladung'); break;
+    case 'shareProfile': await shareLink(id === S.uid ? 'Mein Profil bei „Was Koch Ich“' : pname(id) + ' bei „Was Koch Ich“', location.origin + location.pathname + '#u-' + id, 'Link zum Profil'); break;
     case 'editProfile': accountSheet(); setTimeout(() => { const b = $('#bioIn'); if (b) b.focus(); }, 60); break;
     case 'hideInvite': try { localStorage.setItem('kochbuch-invite', '1'); } catch {} render(); break;
     case 'fork': { const r = findRecipe(id); if (!r) return; const { id: _i, author, createdAt, updatedAt, ...rest } = r;
@@ -2453,7 +2494,7 @@ document.addEventListener('click', async e => {
       try { await delRecipe(r); toast('Entfernt'); go(''); } catch (err) { toast(errText(err)); } break; }
     case 'cmDel': { const who = el.dataset.author; if (!(await ask('Kommentar löschen?', 'Der Kommentar wird für alle entfernt.', 'Löschen', true))) return; delComment(id, who); break; }
     case 'share': { const r = findRecipe(id); if (!r) return;
-      if (navigator.share) { try { await navigator.share({ title: r.title, text: recipeText(r) }); } catch {} } else copyText(recipeText(r), 'Rezept'); break; }
+      { const url = location.origin + location.pathname + '#r-' + r.id; if (navigator.share) { try { await navigator.share({ title: r.title, text: r.title + ' – auf Was Koch Ich', url }); } catch {} } else copyText(r.title + ' – ' + url, 'Link zum Rezept'); } break; }
     case 'account': if (!S.uid) { requireLogin('', 'login'); break; } accountSheet(); break;
     case 'logout': closeSheet(); await sb.auth.signOut(); break;
     case 'recheckDummy': break;
@@ -2610,7 +2651,7 @@ render();
     sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { S.needLogin = true; S.authMode = 'newpw'; render(); return; } if (ev === 'SIGNED_OUT') { try { history.replaceState(null, '', location.pathname + location.search); } catch {} SOCIAL = false; S.pending = false; S.role = null; S.profiles = []; S.likes = {}; S.comments = {}; S.ps = {}; S.authMode = 'login'; S.uid = null; S.canPost = false; S.isOwner = false; S.blocked = false; S.recipesBy = {}; S.me = { fav: [], shop: [], plan: {} }; LS.set('kochbuch-me', S.me); rebuildRecipes(); S.needLogin = false; S.editing = null; S.loading = true; render(); loadAll(); } });
     const { data } = await sb.auth.getSession();
     if (/type=recovery/.test(location.hash + H0)) { S.needLogin = true; S.authMode = 'newpw'; render(); }
-    else if (/type=invite/.test(H0) && data.session) { S.needLogin = true; S.authMode = 'invite'; S.invitedBy = (data.session.user.user_metadata || {}).invited_by || ''; render(); }
+    else if (/type=invite/.test(H0) && data.session) { S.needLogin = true; S.authMode = 'invite'; const md = data.session.user.user_metadata || {}; S.invitedBy = md.invited_by || ''; S.invitedName = md.name || ''; render(); }
     else if (data.session) await startSession(data.session);
     else {
       // Ohne Konto: freigegebene Rezepte ansehen
