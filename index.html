@@ -2158,7 +2158,8 @@ async function loadAll() {
   if (S.uid && !by[S.uid]) by[S.uid] = [];
   S.recipesBy = by; rebuildRecipes();
   if (S.logOk) syncPlanLog();
-  if (SOCIAL && S.isOwner) { loadFeedback(); if (S.push === 'unknown') checkPush().then(() => { if (route().v === 'review') render(); }); }
+  if (SOCIAL && S.isOwner) loadFeedback();
+  if (SOCIAL && S.uid) autoPush();
   if (S.uid) LS.set('kb-cache-' + S.uid, by[S.uid]); LS.set('kb-cache-all-' + (S.uid || 'gast'), { by, ps: S.ps, social: SOCIAL });
   if (st.data && !meBusy()) {
     S.me = { fav: Array.isArray(st.data.fav) ? st.data.fav : [], shop: Array.isArray(st.data.shop) ? st.data.shop : [], plan: 'plan' in st.data ? (st.data.plan && typeof st.data.plan === 'object' ? st.data.plan : {}) : (PLAN_COL = false, S.me.plan || {}) };
@@ -2423,6 +2424,7 @@ function endTour() {
   TOUR = null; LS.set(tourKey(), 1);
   window.removeEventListener('resize', placeTour); window.removeEventListener('scroll', placeTour, true);
   const el = $('#tour'); if (el) el.remove();
+  setTimeout(autoPush, 600); // nach der Tour einmal nach Benachrichtigungen fragen
 }
 function drawTour() {
   const t = TOUR, st = t.steps[t.i], n = t.steps.length;
@@ -2497,7 +2499,31 @@ async function checkPush() {
   catch { S.push = 'off'; }
   return S.push;
 }
-async function enablePush() {
+/* Push ist standardmäßig an: Ist die Erlaubnis schon da, meldet sich jedes Gerät automatisch an.
+   Sonst fragen wir einmal pro Gerät – der Systemdialog braucht laut Browser-Regeln einen Tipp. */
+const pushPrefKey = () => 'wki-push-' + (S.uid || 'gast');
+let pushAsking = false;
+async function autoPush() {
+  if (!sb || !S.uid || !SOCIAL || !pushSupported() || pushAsking) { if (S.push === 'unknown') checkPush(); return; }
+  const pref = LS.get(pushPrefKey(), null);
+  await checkPush();
+  if (pref === 'off' || S.push === 'denied') return;
+  if (Notification.permission === 'granted') { if (S.push !== 'on') { await enablePush(true); if (route().v === 'review') render(); } return; }
+  // Erlaubnis noch offen: einmal nachfragen – nicht während Tour, Editor oder offenem Fenster
+  if (pref === 'asked' || TOUR || S.editing || S.needLogin || $('#layer').innerHTML) return;
+  if (!LS.get(tourKey(), 0)) return; // die Tour kommt zuerst
+  pushAsking = true;
+  setTimeout(() => {
+    pushAsking = false;
+    if (TOUR || S.editing || $('#layer').innerHTML || Notification.permission !== 'default') return;
+    LS.set(pushPrefKey(), 'asked');
+    sheet(`<div style="text-align:center;padding:6px 0 2px"><div class="art" style="margin:0 auto 12px;width:64px;height:64px;border-radius:50%;background:var(--lemon-soft,var(--surface2));display:grid;place-items:center">${ic('bell')}</div>
+      <h2 style="margin:0 0 6px">Benachrichtigungen zulassen?</h2>
+      <p class="lead" style="margin:0 auto 18px;max-width:340px">Dann erfährst du sofort, wenn jemand dein Rezept kommentiert oder liked${S.isOwner ? ' – und wenn neue Rezepte auf deine Prüfung warten' : ''}. Ausschalten kannst du das jederzeit im Konto-Menü.</p>
+      <div style="display:grid;gap:8px;max-width:320px;margin:0 auto"><button class="btn pri" data-a="pushAsk">${ic('bell')}Benachrichtigungen erlauben</button><button class="btn ghost" data-a="close">Jetzt nicht</button></div></div>`);
+  }, 1200);
+}
+async function enablePush(silent) {
   if (!pushSupported()) { await checkPush(); return false; }
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') { S.push = perm === 'denied' ? 'denied' : 'off'; return false; }
@@ -2509,7 +2535,7 @@ async function enablePush() {
     const { error } = await sb.from('push_subs').upsert({ endpoint: j.endpoint, user_id: S.uid, p256dh: j.keys.p256dh, auth: j.keys.auth, device: navigator.userAgent.slice(0, 300) });
     if (error) throw error;
     S.push = 'on'; return true;
-  } catch (e) { console.warn('Push', e); toast('Benachrichtigungen konnten nicht eingeschaltet werden.'); S.push = 'off'; return false; }
+  } catch (e) { console.warn('Push', e); if (!silent) toast('Benachrichtigungen konnten nicht eingeschaltet werden.'); S.push = 'off'; return false; }
 }
 async function disablePush() {
   try {
@@ -3304,8 +3330,9 @@ document.addEventListener('click', async e => {
       const { error } = await sb.from('feedback').update({ done: x.done }).eq('id', x.id); if (error) { x.done = !x.done; render(); toast('Das hat nicht geklappt.'); } break; }
     case 'fbDel': { if (!S.isOwner) break; if (!(await ask('Feedback löschen?', 'Das lässt sich nicht rückgängig machen.', 'Löschen', true))) break; const { error } = await sb.from('feedback').delete().eq('id', Number(id)); if (error) { toast('Das hat nicht geklappt.'); break; } S.feedback = S.feedback.filter(y => String(y.id) !== id); render(); break; }
     case 'account': if (!S.uid) { requireLogin('', 'login'); break; } accountSheet(); { const was = S.push; checkPush().then(p => { if (p !== was && $('#layer .pushrow')) accountSheet(); }); } break;
-    case 'pushOn': { el.disabled = true; const ok = await enablePush(); if (ok) toast('Benachrichtigungen sind an'); if ($('#layer .pushrow')) accountSheet(); else render(); break; }
-    case 'pushOff': await disablePush(); toast('Benachrichtigungen aus'); if ($('#layer .pushrow')) accountSheet(); else render(); break;
+    case 'pushAsk': { closeSheet(); const ok = await enablePush(); LS.set(pushPrefKey(), ok ? 'on' : 'asked'); toast(ok ? 'Benachrichtigungen sind an' : Notification.permission === 'denied' ? 'Benachrichtigungen sind im Browser blockiert' : 'Okay, vielleicht später – im Konto-Menü kannst du sie einschalten'); break; }
+    case 'pushOn': { el.disabled = true; LS.set(pushPrefKey(), 'on'); const ok = await enablePush(); if (ok) toast('Benachrichtigungen sind an'); if ($('#layer .pushrow')) accountSheet(); else render(); break; }
+    case 'pushOff': LS.set(pushPrefKey(), 'off'); await disablePush(); toast('Benachrichtigungen aus'); if ($('#layer .pushrow')) accountSheet(); else render(); break;
     case 'logout': closeSheet(); await sb.auth.signOut(); break;
     case 'recheckDummy': break;
     case 'cook': { const r = findRecipe(id); const subs = r ? [...new Set((r.ingredients || []).filter(i => i.ref).map(i => i.ref))].map(findRecipe).filter(x => x && cookItems(x).length) : [];
