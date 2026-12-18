@@ -654,6 +654,15 @@ body.pdrag{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .ptxtbtn{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;flex:1;min-width:0}
 .ptxtbtn small{display:block;color:var(--muted);font-size:12px;font-weight:500}
 .pweekb{justify-content:space-between;margin:-10px 0 34px}
+.cmlike{display:inline-flex;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:4px 6px;border-radius:999px;cursor:pointer;align-self:flex-start}
+.cmlike .i{width:15px;height:15px}.cmlike.on{color:var(--accent)}.cmlike.on .i{fill:currentColor}.cmlike.ro{cursor:default}
+.proftabs{margin:6px 0 14px;max-width:420px}.proftabs button{flex:1;border:0;background:none;padding:9px 6px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}.proftabs button.on{background:var(--surface);box-shadow:var(--shadow);color:var(--ink)}.proftabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px}.proftabs .i{width:16px;height:16px}.proftabs b{font-size:12px;opacity:.7}
+.mycms{display:grid;gap:10px;margin-bottom:20px}
+.mycm{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line);color:inherit;text-decoration:none}
+.mycm .th{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden}.mycm .th .ph{width:100%;height:100%;aspect-ratio:auto}
+.mycm .tx{flex:1;min-width:0;display:grid;gap:3px}.mycm .tx b{font-size:14.5px}.mycm .q{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.45}
+.mycm small{color:var(--muted);font-size:12px;display:inline-flex;align-items:center;gap:3px}.mycm small .i{width:12px;height:12px}
+.mycm .mi{flex:none;width:52px;height:52px;border-radius:10px;object-fit:cover}
 .namehint{display:block;font-size:12.5px;margin-top:4px;min-height:0}.namehint.bad{color:var(--accent);font-weight:600}
 @media(min-width:700px){.pdays{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1100px){.pdays{grid-template-columns:repeat(4,1fr)}}
@@ -976,6 +985,13 @@ const rebuildRecipes = () => {
 };
 const likeCounts = () => { const m = {}; Object.values(S.likes).forEach(ids => (ids || []).forEach(id => m[id] = (m[id] || 0) + 1)); return m; };
 const myLikes = () => S.likes[S.uid] || [];
+const cmLikes = id => (S.cLikes && S.cLikes[id]) || [];
+function cmLikeHTML(c) {
+  if (!S.cLikesOk) return '';
+  const n = cmLikes(c.id).length, mine = c.author === S.uid, on = S.uid && cmLikes(c.id).includes(S.uid);
+  if (mine) return n ? `<span class="cmlike ro" title="${n} ${n === 1 ? 'Person gefällt' : 'Personen gefällt'} dein Kommentar">${ic('heart')}${n}</span>` : '';
+  return `<button class="cmlike ${on ? 'on' : ''}" data-a="cmLike" data-id="${esc(c.id)}" aria-pressed="${on}" aria-label="${on ? 'Gefällt mir nicht mehr' : 'Gefällt mir'}">${ic('heart')}${n || ''}</button>`;
+}
 const commentsFor = rid => Object.entries(S.comments).flatMap(([a, items]) => (items || []).filter(c => c.rid === rid).map(c => ({ ...c, author: a }))).sort((x, y) => x.at - y.at);
 const isMine = r => !!S.uid && r.author === S.uid;
 const followingOf = id => S.follows.filter(x => x.f === id).map(x => x.t);
@@ -1058,7 +1074,7 @@ function datenschutzHTML() {
 
   <h2>5. Was du teilst – und was privat bleibt</h2>
   <p><b>Öffentlich</b> für alle Besucher, zusammen mit deinem Namen: deine freigegebenen Rezepte samt Fotos, deine Kommentare und „Nachgekocht“-Fotos, deine Likes, wem du folgst und wer dir folgt, sowie dein Profil mit Profilbild und „Über mich“-Text.</p>
-  <p><b>Nur für dich</b> sichtbar: deine Merkliste, Einkaufsliste, dein Wochenplan, deine Kategorien und dein Kochverlauf (welche Rezepte du wann gekocht oder eingeplant hast – daraus zeigt die App „zuletzt gekocht“ und kann dir später einen persönlichen Jahresrückblick erstellen). Rezepte, die noch auf Freigabe warten, sehen nur du und der Betreiber. Wenn du über „Feedback & Ideen“ eine Nachricht schickst, speichern wir sie zusammen mit deinem Namen, der Seite, auf der du warst, und deinem Gerätetyp (Browser-Kennung); lesen kann sie nur der Betreiber. Du kannst sie jederzeit per Mail löschen lassen.</p>
+  <p><b>Nur für dich</b> sichtbar: deine Merkliste, Einkaufsliste, dein Wochenplan, deine Kategorien und dein Kochverlauf (welche Rezepte du wann gekocht oder eingeplant hast – daraus zeigt die App „zuletzt gekocht“ und kann dir später einen persönlichen Jahresrückblick erstellen). Rezepte, die noch auf Freigabe warten, sehen nur du und der Betreiber. Wenn du Push-Nachrichten einschaltest, speichern wir die Push-Adresse deines Browsers bzw. Geräts (eine vom Browser-Hersteller vergebene Kennung), damit wir dir Mitteilungen zu Kommentaren und Likes schicken können; beim Ausschalten wird sie gelöscht. Wenn du über „Feedback & Ideen“ eine Nachricht schickst, speichern wir sie zusammen mit deinem Namen, der Seite, auf der du warst, und deinem Gerätetyp (Browser-Kennung); lesen kann sie nur der Betreiber. Du kannst sie jederzeit per Mail löschen lassen.</p>
   <p>Fotos werden vor dem Hochladen verkleinert. Dabei werden eingebettete Zusatzdaten wie der Aufnahmeort entfernt. Bitte lade keine Fotos hoch, auf denen andere Personen ohne deren Einverständnis zu erkennen sind.</p>
 
   <h2>6. Datenbank, Anmeldung und Fotospeicher</h2>
@@ -1192,7 +1208,18 @@ function profileHTML(id) {
       </div>
     </div>
   </section>
-  ${list.length ? profGridHTML(id, list, lc) : `<div class="empty"><div class="art">${ic('book')}</div><div class="big">${me ? 'Noch keine eigenen Rezepte' : 'Noch keine Rezepte'}</div><p>${me ? 'Sobald du ein Rezept teilst, erscheint es hier auf deinem Profil.' : esc(name) + ' hat noch nichts geteilt.'}</p>${me && S.canPost ? `<button class="btn pri" data-a="new">${ic('plus')}Rezept anlegen</button>` : ''}</div>`}${me ? `<div style="text-align:center;margin:30px 0 6px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" data-a="feedback">${ic('msg')}Feedback & Ideen</button><button class="btn sm ghost" data-a="tour">${ic('spark')}App-Tour nochmal ansehen</button></div>` : ''}`;
+  ${me ? profTabsHTML(list.length) : ''}
+  ${me && S.profTab === 'kommentare' ? myCommentsHTML() : list.length ? profGridHTML(id, list, lc) : `<div class="empty"><div class="art">${ic('book')}</div><div class="big">${me ? 'Noch keine eigenen Rezepte' : 'Noch keine Rezepte'}</div><p>${me ? 'Sobald du ein Rezept teilst, erscheint es hier auf deinem Profil.' : esc(name) + ' hat noch nichts geteilt.'}</p>${me && S.canPost ? `<button class="btn pri" data-a="new">${ic('plus')}Rezept anlegen</button>` : ''}</div>`}${me ? `<div style="text-align:center;margin:30px 0 6px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" data-a="feedback">${ic('msg')}Feedback & Ideen</button><button class="btn sm ghost" data-a="tour">${ic('spark')}App-Tour nochmal ansehen</button></div>` : ''}`;
+}
+function profTabsHTML(nRec) {
+  const nCm = (S.comments[S.uid] || []).length, t = S.profTab === 'kommentare' ? 'kommentare' : 'rezepte';
+  return `<div class="seg proftabs" role="tablist"><button role="tab" class="${t === 'rezepte' ? 'on' : ''}" aria-selected="${t === 'rezepte'}" data-a="profTab" data-t="rezepte">${ic('book')}Rezepte <b>${nRec}</b></button><button role="tab" class="${t === 'kommentare' ? 'on' : ''}" aria-selected="${t === 'kommentare'}" data-a="profTab" data-t="kommentare">${ic('msg')}Kommentare <b>${nCm}</b></button></div>`;
+}
+function myCommentsHTML() {
+  const mine = (S.comments[S.uid] || []).slice().sort((a, b) => b.at - a.at);
+  if (!mine.length) return `<div class="empty"><div class="art">${ic('msg')}</div><div class="big">Noch keine Kommentare</div><p>Wenn du ein Rezept nachkochst, schreib unten auf der Rezeptseite, wie es war – gern mit Foto.</p></div>`;
+  return `<div class="mycms">${mine.map(c => { const r = findRecipe(c.rid), n = cmLikes(c.id).length;
+    return `<a class="mycm" href="#r-${esc(c.rid)}"><span class="th">${r ? phHTML(r) : ''}</span><span class="tx"><b>${esc(r ? r.title : 'Rezept nicht mehr sichtbar')}</b>${c.text ? `<span class="q">${esc(c.text)}</span>` : cImg(c) ? '<span class="q muted">Foto</span>' : ''}<small>${[esc(ago(c.at)), c.edited ? 'bearbeitet' : '', n ? `${ic('heart')} ${n}` : ''].filter(Boolean).join(' · ')}</small></span>${cImg(c) ? `<img class="mi" src="${esc(cImg(c))}" alt="" loading="lazy">` : ''}</a>`; }).join('')}</div>`;
 }
 function profGridHTML(id, list, lc) {
   const counts = {}; list.forEach(r => { if (r.category) counts[r.category] = (counts[r.category] || 0) + 1; });
@@ -1577,7 +1604,7 @@ function detailHTML(id) {
       ${r.source ? `<div class="src">Quelle: ${/^https?:\/\//.test(r.source) ? `<a href="${esc(r.source)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(r.source)}</a>` : esc(r.source)}</div>` : ''}
       ${SOCIAL ? `<div class="comments">
         <div class="sec-t">Nachgekocht & Kommentare${cms.length ? ` <span class="muted" style="font-size:18px">${cms.length}</span>` : ''}</div>
-        ${cms.length ? cms.map(c => `<div class="cm">${avatar(c.author)}<div class="tx"><b>${esc(pname(c.author))}</b><small>${esc(ago(c.at))}${c.edited ? ' · bearbeitet' : ''}</small>${c.text ? `<p>${esc(c.text)}</p>` : ''}${cImg(c) ? `<img class="cmimg" src="${esc(cImg(c))}" alt="${esc(shotCaption(c))}" loading="lazy" data-a="toGal" data-id="${esc(c.id)}">` : ''}</div>${c.author === S.uid ? `<button class="rm cmedit" data-a="cmEdit" data-id="${esc(c.id)}" aria-label="Kommentar bearbeiten">${ic('edit')}</button>` : ''}${c.author === S.uid || S.isOwner ? `<button class="rm" data-a="cmDel" data-id="${esc(c.id)}" data-author="${esc(c.author)}" aria-label="Kommentar löschen">${ic('x')}</button>` : ''}</div>`).join('') : `<p class="muted" style="margin:0">${S.canPost || !S.uid ? 'Schon nachgekocht? Schreib, wie es war – gern mit Foto.' : 'Noch keine Kommentare.'}</p>`}
+        ${cms.length ? cms.map(c => `<div class="cm">${avatar(c.author)}<div class="tx"><b>${esc(pname(c.author))}</b><small>${esc(ago(c.at))}${c.edited ? ' · bearbeitet' : ''}</small>${c.text ? `<p>${esc(c.text)}</p>` : ''}${cImg(c) ? `<img class="cmimg" src="${esc(cImg(c))}" alt="${esc(shotCaption(c))}" loading="lazy" data-a="toGal" data-id="${esc(c.id)}">` : ''}</div>${cmLikeHTML(c)}${c.author === S.uid ? `<button class="rm cmedit" data-a="cmEdit" data-id="${esc(c.id)}" aria-label="Kommentar bearbeiten">${ic('edit')}</button>` : ''}${c.author === S.uid || S.isOwner ? `<button class="rm" data-a="cmDel" data-id="${esc(c.id)}" data-author="${esc(c.author)}" aria-label="Kommentar löschen">${ic('x')}</button>` : ''}</div>`).join('') : `<p class="muted" style="margin:0">${S.canPost || !S.uid ? 'Schon nachgekocht? Schreib, wie es war – gern mit Foto.' : 'Noch keine Kommentare.'}</p>`}
         ${!S.uid && sb ? `<button class="btn sm" data-a="login" data-id="signup" style="margin-top:12px">${ic('msg')}Anmelden zum Kommentieren</button>` : ''}
         ${S.canPost ? `<form class="cform" id="cForm" data-id="${esc(r.id)}"><textarea class="inp" data-mic="text" id="cIn" maxlength="600" placeholder="Hab's gekocht – super lecker! Tipp: …" oninput="this.style.height='96px';this.style.height=Math.min(this.scrollHeight+2,320)+'px'"></textarea><label class="ibtn" for="cImg" title="Foto vom Nachkochen anhängen" aria-label="Foto anhängen" style="width:48px;height:48px;flex:none;cursor:pointer">${ic('image')}</label><input type="file" id="cImg" class="vh" accept="image/*" data-id="${esc(r.id)}"><button class="btn dark" type="submit" aria-label="Senden" style="height:48px">${ic('send')}</button></form><div id="cPrev">${cPrevHTML(r.id)}</div>` : ''}
       </div>` : ''}
@@ -2090,16 +2117,18 @@ saveLikes.busy = saveComments.busy = () => false;
 const groupBy = (rows, key, map) => { const o = {}; for (const r of rows || []) (o[r[key]] = o[r[key]] || []).push(map(r)); return o; };
 async function loadAll() {
   if (!sb) return;
-  const [rec0, st, pr0, lk, cm, set, fw, cl] = await Promise.all([
+  const [rec0, st, pr0, lk, cm, set, fw, cl, cmlk] = await Promise.all([
     sb.from('recipes').select('id,owner_id,recipe,status'),
     S.uid ? sb.from('user_state').select('*').eq('user_id', S.uid).maybeSingle() : Promise.resolve({ data: null, error: null }),
     sb.from('profiles').select('*'),
     sb.from('likes').select('user_id,recipe_id'),
-    sb.from('comments').select('id,recipe_id,user_id,text,image_path,created_at').order('created_at'),
+    sb.from('comments').select('id,recipe_id,user_id,text,image_path,created_at,edited_at').order('created_at'),
     sb.from('app_settings').select('*').eq('id', 1).maybeSingle(),
     S.uid ? sb.from('follows').select('follower_id,followee_id') : Promise.resolve({ data: [], error: { message: 'nur für Mitglieder' } }),
-    S.uid ? sb.from('cook_log').select('recipe_id,day,source').eq('user_id', S.uid) : Promise.resolve({ data: [], error: { message: 'gast' } })
+    S.uid ? sb.from('cook_log').select('recipe_id,day,source').eq('user_id', S.uid) : Promise.resolve({ data: [], error: { message: 'gast' } }),
+    sb.from('comment_likes').select('comment_id,user_id')
   ]);
+  S.cLikesOk = !cmlk.error; S.cLikes = {}; (cmlk.data || []).forEach(x => (S.cLikes[x.comment_id] = S.cLikes[x.comment_id] || []).push(x.user_id));
   S.logOk = !cl.error; if (S.logOk) S.cookLog = (cl.data || []).filter(x => x.recipe_id);
   // ältere Datenbank ohne Profiltext
   const pr = pr0.error && /bio/.test(pr0.error.message || '') ? await sb.from('profiles').select('id,name,role,created_at') : pr0;
@@ -2375,7 +2404,7 @@ function tourSteps() {
   if (SOCIAL) steps.push({ target: () => vis('#acctBtn'),
     ill: `<div class="tl-prof">${avatar(S.uid, 'xl')}<div class="row"><span class="hot">${ic('plus')}Folgen</span><span>${ic('share')}Einladen</span></div></div>`,
     h: 'Dein Profil und deine Freunde',
-    p: `Über dein Bild oben rechts kommst du zu deinem <b>Profil</b>. Dort lädst du ein Foto hoch, schreibst ein paar Sätze über dich und findest alle deine Rezepte. Bei anderen tippst du auf <b>Folgen</b>, dann tauchen ihre Gerichte unter „Abos“ auf.${S.canPost ? ` Mit <b>„Freunde einladen“</b> schickst du eine Einladung per Mail oder teilst den Link, zum Beispiel über WhatsApp.` : ''}` });
+    p: `Über dein Bild oben rechts kommst du zu deinem <b>Profil</b>. Dort lädst du ein Foto hoch, schreibst ein paar Sätze über dich und findest alle deine Rezepte. Bei anderen tippst du auf <b>Folgen</b>, dann tauchen ihre Gerichte unter „Abos“ auf. Im Konto-Menü kannst du außerdem <b>Push-Nachrichten</b> einschalten – dann erfährst du sofort, wenn jemand dein Rezept kommentiert oder liked.${S.canPost ? ` Mit <b>„Freunde einladen“</b> schickst du eine Einladung per Mail oder teilst den Link, zum Beispiel über WhatsApp.` : ''}` });
   steps.push({ ill: `<div class="tl-done"><img src="icons/logo-symbol.png" alt=""></div>`,
     h: 'Fertig – guten Appetit!',
     p: `Was Koch Ich ist noch ganz neu, und ich freue mich über jede Rückmeldung. Fehlt dir etwas, klappt etwas nicht oder gefällt dir etwas besonders gut? Schreib mir über <b>„Feedback & Ideen“</b> im Konto-Menü oder an <b>${esc(OP.email || 'info@waskochi.ch')}</b>. <span class="muted">– Michi</span><span style="display:block;margin-top:8px;font-size:13.5px">Die Tour kannst du jederzeit auf deinem Profil oder im Konto-Menü wiederholen.</span>`, last: true, extra: S.uid ? `<button class="btn sm" data-a="feedback">${ic('msg')}Feedback geben</button>` : '' });
@@ -2490,13 +2519,14 @@ async function disablePush() {
   S.push = 'off';
 }
 function pushRowHTML() {
-  if (!S.isOwner) return '';
+  if (!S.uid) return '';
+  const what = S.isOwner ? 'bei Kommentaren und Likes, neuen Rezepten zum Prüfen, Feedback und neuen Mitgliedern' : 'wenn jemand dein Rezept kommentiert oder liked oder dein Kommentar gefällt';
   const st = S.push;
-  const sub = st === 'on' ? 'Auf diesem Gerät an – bei neuen Rezepten zum Prüfen, Feedback und neuen Mitgliedern'
+  const sub = st === 'on' ? 'Auf diesem Gerät an – ' + what
     : st === 'denied' ? 'Im Browser blockiert. Erlaube Mitteilungen für waskochi.ch in den Einstellungen deines Browsers oder Handys.'
     : st === 'ios-install' ? 'Auf dem iPhone klappt das nur, wenn du die App vom Home-Bildschirm aus öffnest. Schalte es dann dort ein.'
     : st === 'unsupported' ? 'Dieser Browser unterstützt keine Push-Nachrichten.'
-    : 'Lass dich benachrichtigen, wenn ein Rezept geprüft werden muss, Feedback kommt oder sich jemand anmeldet';
+    : 'Bekomm eine Nachricht, ' + what;
   const btn = st === 'on' ? `<button class="btn sm ghost" data-a="pushOff">Ausschalten</button>` : st === 'off' || st === 'unknown' ? `<button class="btn sm pri" data-a="pushOn">${ic('bell')}Einschalten</button>` : '';
   return `<div class="choice pushrow" style="cursor:default"><span class="ic" style="background:var(--lemon-soft,var(--surface2));color:var(--ink)">${ic('bell')}</span><span style="flex:1"><b>Push-Benachrichtigungen</b><small>${sub}</small></span>${btn}</div>`;
 }
@@ -3244,6 +3274,12 @@ document.addEventListener('click', async e => {
       openEditor(null, { ...rest, basedOn: r.id, source: rest.source || ('Rezept von ' + pname(author)), _forked: true }); break; }
     case 'modDel': { const r = findRecipe(id); if (!r) return; if (!(await ask('Rezept entfernen?', `„${r.title}“ von ${pname(r.author)} wird für alle gelöscht.`, 'Entfernen', true))) return;
       try { await delRecipe(r); toast('Entfernt'); go(''); } catch (err) { toast(errText(err)); } break; }
+    case 'cmLike': { if (!S.uid) { requireLogin('Um Kommentare zu liken', 'signup'); break; }
+      const arr = S.cLikes[id] = cmLikes(id).slice(), on = arr.includes(S.uid);
+      if (on) arr.splice(arr.indexOf(S.uid), 1); else arr.push(S.uid); render();
+      const q = on ? sb.from('comment_likes').delete().eq('comment_id', id).eq('user_id', S.uid) : sb.from('comment_likes').insert({ comment_id: id, user_id: S.uid });
+      const { error } = await q; if (error) { if (on) arr.push(S.uid); else arr.splice(arr.indexOf(S.uid), 1); render(); toast('Das hat nicht geklappt.'); }
+      break; }
     case 'cmEdit': { const c = (S.comments[S.uid] || []).find(x => x.id === id); if (!c) break;
       sheet(`<h2>Kommentar bearbeiten</h2><form id="cmEditForm" class="fgrid"><textarea class="inp" id="cmEditIn" data-mic="text" rows="5" maxlength="1000">${esc(c.text)}</textarea>
         <div class="sacts"><button type="button" class="btn ghost" data-a="close">Abbrechen</button><button class="btn pri" type="submit">${ic('check')}Speichern</button></div></form>`);
@@ -3261,12 +3297,13 @@ document.addEventListener('click', async e => {
     case 'tour': startTour(); break;
     case 'draftResume': closeSheet(); resumeDraft(); break;
     case 'draftDrop': if (!(await ask('Entwurf verwerfen?', 'Die Eingaben gehen verloren.', 'Verwerfen', true))) break; clearDraft(); closeSheet(); render(); break;
+    case 'profTab': S.profTab = el.dataset.t; render(); break;
     case 'profCat': S.profCat = { id: route().id, cat: el.dataset.cat || 'Alle' }; render(); break;
     case 'feedback': if (TOUR) endTour(); closeSheet(); feedbackSheet(el.dataset.kind || 'idee'); break;
     case 'fbDone': { if (!S.isOwner) break; const x = (S.feedback || []).find(y => String(y.id) === id); if (!x) break; x.done = !x.done; render();
       const { error } = await sb.from('feedback').update({ done: x.done }).eq('id', x.id); if (error) { x.done = !x.done; render(); toast('Das hat nicht geklappt.'); } break; }
     case 'fbDel': { if (!S.isOwner) break; if (!(await ask('Feedback löschen?', 'Das lässt sich nicht rückgängig machen.', 'Löschen', true))) break; const { error } = await sb.from('feedback').delete().eq('id', Number(id)); if (error) { toast('Das hat nicht geklappt.'); break; } S.feedback = S.feedback.filter(y => String(y.id) !== id); render(); break; }
-    case 'account': if (!S.uid) { requireLogin('', 'login'); break; } accountSheet(); if (S.isOwner) { const was = S.push; checkPush().then(p => { if (p !== was && $('#layer .pushrow')) accountSheet(); }); } break;
+    case 'account': if (!S.uid) { requireLogin('', 'login'); break; } accountSheet(); { const was = S.push; checkPush().then(p => { if (p !== was && $('#layer .pushrow')) accountSheet(); }); } break;
     case 'pushOn': { el.disabled = true; const ok = await enablePush(); if (ok) toast('Benachrichtigungen sind an'); if ($('#layer .pushrow')) accountSheet(); else render(); break; }
     case 'pushOff': await disablePush(); toast('Benachrichtigungen aus'); if ($('#layer .pushrow')) accountSheet(); else render(); break;
     case 'logout': closeSheet(); await sb.auth.signOut(); break;
