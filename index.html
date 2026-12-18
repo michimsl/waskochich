@@ -635,6 +635,21 @@ button.pstat:hover span{color:var(--ink)}
 .pweek .pw{display:flex;flex-direction:column;line-height:1.2;min-width:150px;text-align:center}
 .pweek .pw b{font-size:17px}.pweek .pw span{color:var(--muted);font-size:14px}
 .pdays{display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:30px}
+.pgrip{flex:none;align-self:stretch;display:grid;place-items:center;width:26px;margin-left:-6px;color:var(--muted);cursor:grab;touch-action:none;opacity:.7}
+.pgrip:hover{opacity:1;color:var(--ink)}.pgrip .i{width:16px;height:16px}
+.pswap{margin-left:auto;width:32px;height:32px;border-radius:10px;border:0;background:var(--surface2);color:var(--ink);display:grid;place-items:center;cursor:grab;touch-action:none}
+.pswap .i{width:16px;height:16px}
+.pdragging{opacity:.35}
+.pghost{position:fixed;left:0;top:0;z-index:150;pointer-events:none;background:var(--surface);border-radius:14px;box-shadow:0 16px 40px -12px rgba(0,0,0,.45);transform-origin:0 0}
+.pghost-day{display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:14px}.pghost-day span{color:var(--muted);font-size:12.5px}.pghost-day .i{width:18px;height:18px;color:var(--accent)}
+.pday.pover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pmark{height:3px;border-radius:3px;background:var(--accent);margin:3px 0}
+body.pdrag{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.phint{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 12px;font-size:13px}.phint .i{width:15px;height:15px}
+.pdbtn i{display:block;align-self:stretch;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdbtn i.free{color:var(--muted);font-style:normal;opacity:.7}.pdbtn.past{opacity:.6}
+.tagchip{display:inline-flex;align-items:center;gap:5px}.tagchip .i{width:15px;height:15px}
+.namehint{display:block;font-size:12.5px;margin-top:4px;min-height:0}.namehint.bad{color:var(--accent);font-weight:600}
 @media(min-width:700px){.pdays{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1100px){.pdays{grid-template-columns:repeat(4,1fr)}}
 .pday{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:14px 14px 10px;display:flex;flex-direction:column}
@@ -707,6 +722,9 @@ const FR = {'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
 
 /* ---------- icons ---------- */
 const P = {
+  airfryer:'<rect x="4.5" y="3" width="15" height="18" rx="4"/><path d="M4.5 9h15"/><circle cx="12" cy="15" r="2.6"/><path d="M8 6h.01M11 6h.01"/>',
+  grip:'<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>',
+  swap:'<path d="M7 4v16M3.5 7.5 7 4l3.5 3.5M17 20V4M13.5 16.5 17 20l3.5-3.5"/>',
   heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
@@ -937,7 +955,7 @@ const S = {
   loading: true, note: '', local: false,
   db: null, user: null, assets: null, sample: null, sampleImages: false,
   canPost: false, isOwner: false, uid: null, meLocal: false,
-  filter: { q: '', cat: 'Alle', sort: 'neu', author: 'alle' }, portions: {}, checked: {},
+  filter: { q: '', cat: 'Alle', sort: 'neu', author: 'alle', tag: '' }, portions: {}, checked: {},
   editing: null, editorMounted: false, cook: null, timers: []
 };
 const rebuildRecipes = () => {
@@ -1269,9 +1287,12 @@ function noteHTML() {
 }
 
 function peopleHTML(counts) {
-  const ids = Object.keys(counts).sort((a, b) => (a === S.uid ? -1 : b === S.uid ? 1 : counts[b] - counts[a]));
-  if (ids.length < 2 && !(ids.length === 1 && ids[0] !== S.uid)) return '';
+  if (SOCIAL && !S.uid) return '';
   const fol = new Set(S.uid ? followingOf(S.uid) : []);
+  // Nur du selbst und Leute, denen du folgst – alle anderen findest du über die Suche oder ihre Rezepte
+  const ids = Object.keys(counts).filter(id => !SOCIAL || id === S.uid || fol.has(id) || S.filter.author === id)
+    .sort((a, b) => (a === S.uid ? -1 : b === S.uid ? 1 : counts[b] - counts[a]));
+  if (SOCIAL ? !fol.size && !(S.filter.author !== 'alle' && S.filter.author !== S.uid) : ids.length < 2 && !(ids.length === 1 && ids[0] !== S.uid)) return '';
   ids.sort((a, b) => (a === S.uid ? -1 : b === S.uid ? 1 : 0) || (fol.has(b) - fol.has(a)));
   const p = (key, inner, label, n) => `<button class="person ${S.filter.author === key ? 'on' : ''}" data-a="author" data-id="${esc(key)}"><span class="ring">${inner}${n != null ? `<span class="cnt">${n}</span>` : ''}</span><span class="nm">${esc(label)}</span></button>`;
   return `<div class="people">${p('alle', `<span class="all">${ic('grid')}</span>`, 'Alle')}${fol.size ? p('abos', `<span class="all" style="background:var(--accent)">${ic('heart')}</span>`, 'Abos') : ''}${ids.map(id => p(id, avatar(id, 'lg'), id === S.uid ? 'Ich' : pname(id).split(' ')[0], counts[id])).join('')}</div>`;
@@ -1296,8 +1317,7 @@ function listHTML(fav) {
     <div><h1>${title}</h1><p>${sub}</p></div>
     <div class="acts">
       ${all.length ? `<button class="btn" data-a="random">${ic('spark')}Überrasch mich</button>` : ''}
-      ${S.canPost ? `<button class="btn" data-a="import">${ic('spark')}Importieren</button>` : ''}
-      ${S.canPost ? `<button class="btn pri" data-a="new">${ic('plus')}Neues Rezept</button>` : ''}
+      ${S.canPost ? `<button class="btn pri" data-a="add">${ic('plus')}Neues Rezept</button>` : ''}
       ${sb && !S.uid && !fav ? `<button class="btn pri" data-a="login" data-id="signup">${ic('users')}Mitmachen</button>` : ''}
     </div>
   </section>
@@ -1305,19 +1325,24 @@ function listHTML(fav) {
   ${!fav && S.isOwner && (S.review || []).length ? `<div class="note warn" style="align-items:center">${ic('bell')}<div style="flex:1"><b>${S.review.length} ${S.review.length === 1 ? 'neues Rezept wartet' : 'neue Rezepte warten'}</b> auf deine Freigabe.</div><button class="btn sm pri" data-a="nav" data-to="pruefen">Prüfen</button></div>` : ''}
   ${!fav && sb && !S.uid ? `<div class="note" style="align-items:center">${ic('chef')}<div style="flex:1">Schau dich um, was die anderen kochen. Mit einem kostenlosen Konto kannst du deinen Leuten folgen, ihre Gerichte merken und nachkochen und deine eigenen Lieblingsrezepte zeigen.</div><button class="btn sm" data-a="login" data-id="login">Anmelden</button></div>` : ''}
   ${fav || !SOCIAL ? '' : peopleHTML(byAuthor)}
-  ${all.length ? `<div class="chips">${['Alle', ...cats].map(c => `<button class="chip ${S.filter.cat === c ? 'on' : ''}" data-a="cat" data-cat="${esc(c)}"${c !== 'Alle' ? ` style="${catVars(c)}"` : ''}>${esc(c)}${c !== 'Alle' ? `<b>${counts[c]}</b>` : ''}</button>`).join('')}</div>
+  ${all.length ? `<div class="chips">${['Alle', ...cats].map(c => `<button class="chip ${S.filter.cat === c ? 'on' : ''}" data-a="cat" data-cat="${esc(c)}"${c !== 'Alle' ? ` style="${catVars(c)}"` : ''}>${esc(c)}${c !== 'Alle' ? `<b>${counts[c]}</b>` : ''}</button>`).join('')}${SPECIAL_TAGS.map(t => { const n = all.filter(t.test).length; return n || S.filter.tag === t.id ? `<button class="chip tagchip ${S.filter.tag === t.id ? 'on' : ''}" data-a="tagf" data-tag="${t.id}">${ic(t.icon)}${t.label}<b>${n}</b></button>` : ''; }).join('')}</div>
   <div class="bar"><span id="cnt"></span>
     <select id="sort" aria-label="Sortierung"><option value="neu">Neueste zuerst</option><option value="beliebt">Beliebteste</option><option value="az">A – Z</option><option value="zeit">Schnellste zuerst</option></select></div>` : ''}
   <div id="grid">${gridHTML(fav)}</div>
   ${!fav && S.uid ? `<div style="text-align:center;margin:34px 0 10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${S.recipes.length ? `<button class="btn sm ghost" data-a="export">${ic('copy')}Sicherung exportieren</button>` : ''}<button class="btn sm ghost" data-a="importFile">${ic('book')}Rezepte importieren</button></div>` : ''}`;
 }
 
+// Besondere Filter quer zu den Kategorien (z. B. alles aus dem Airfryer)
+const SPECIAL_TAGS = [
+  { id: 'airfryer', label: 'Airfryer', icon: 'airfryer', test: r => /\b(air ?fryer|heissluftfritteuse|heißluftfritteuse|heissluft-fritteuse|heißluft-fritteuse)\b/.test(String([(r.tags || []).join(' '), r.title, (r.steps || []).join(' ')].join(' ')).toLowerCase()) }
+];
 function filtered(fav) {
   let a = S.recipes.slice();
   if (fav) a = a.filter(r => S.me.fav.includes(r.id));
   else if (S.filter.author === 'abos') { const fol = new Set(followingOf(S.uid)); a = a.filter(r => fol.has(r.author)); }
   else if (S.filter.author !== 'alle') a = a.filter(r => r.author === S.filter.author);
   if (S.filter.cat !== 'Alle') a = a.filter(r => r.category === S.filter.cat);
+  if (S.filter.tag) { const t = SPECIAL_TAGS.find(x => x.id === S.filter.tag); if (t) a = a.filter(t.test); }
   const q = norm(S.filter.q).trim();
   if (q) {
     const terms = q.split(/[\s,]+/).filter(Boolean);
@@ -1679,11 +1704,12 @@ function planHTML() {
   const recs = all.map(e => e.id && findRecipe(e.id)).filter(Boolean);
   const withIng = recs.filter(r => (r.ingredients || []).length);
   const range = mon.getMonth() === sun.getMonth() ? `${mon.getDate()}.–${dlabel(sun)}` : `${dlabel(mon)} – ${dlabel(sun)}`;
+  const grip = (k, e) => `<span class="pgrip" data-drag="item" data-day="${k}" data-k="${esc(e.k)}" title="Ziehen zum Verschieben" aria-hidden="true">${ic('grip')}</span>`;
   const entry = (k, e) => {
     const r = e.id && findRecipe(e.id);
-    if (e.id && !r) return `<div class="pitem gone"><span class="pgo"><span class="th"></span><span>Rezept nicht mehr vorhanden</span></span><button class="rm" data-a="planRm" data-day="${k}" data-k="${esc(e.k)}" aria-label="Entfernen">${ic('x')}</button></div>`;
-    if (!r) return `<div class="pitem ptxt"><span class="pgo"><span class="th">${ic('edit')}</span><span>${esc(e.text || '')}</span></span><button class="rm" data-a="planRm" data-day="${k}" data-k="${esc(e.k)}" aria-label="Entfernen">${ic('x')}</button></div>`;
-    return `<div class="pitem" style="${catVars(r.category)}"><a class="pgo" href="#r-${esc(r.id)}"><span class="th">${phHTML(r)}</span><span>${esc(r.title)}<small>${esc([r.category, fmtMin(total(r))].filter(Boolean).join(', '))}</small></span></a><button class="rm" data-a="planRm" data-day="${k}" data-k="${esc(e.k)}" aria-label="Entfernen">${ic('x')}</button></div>`;
+    if (e.id && !r) return `<div class="pitem gone" data-pk="${esc(e.k)}">${grip(k, e)}<span class="pgo"><span class="th"></span><span>Rezept nicht mehr vorhanden</span></span><button class="rm" data-a="planRm" data-day="${k}" data-k="${esc(e.k)}" aria-label="Entfernen">${ic('x')}</button></div>`;
+    if (!r) return `<div class="pitem ptxt" data-pk="${esc(e.k)}">${grip(k, e)}<span class="pgo"><span class="th">${ic('edit')}</span><span>${esc(e.text || '')}</span></span><button class="rm" data-a="planRm" data-day="${k}" data-k="${esc(e.k)}" aria-label="Entfernen">${ic('x')}</button></div>`;
+    return `<div class="pitem" style="${catVars(r.category)}" data-pk="${esc(e.k)}">${grip(k, e)}<a class="pgo" href="#r-${esc(r.id)}"><span class="th">${phHTML(r)}</span><span>${esc(r.title)}<small>${esc([r.category, fmtMin(total(r))].filter(Boolean).join(', '))}</small></span></a><button class="rm" data-a="planRm" data-day="${k}" data-k="${esc(e.k)}" aria-label="Entfernen">${ic('x')}</button></div>`;
   };
   return `<div class="plan">
     <section class="hero"><div><h1>Wochenplan</h1><p>${all.length ? `${all.length} ${all.length === 1 ? 'Gericht' : 'Gerichte'} in dieser Woche geplant` : 'Leg fest, an welchem Tag es was gibt.'}</p></div>
@@ -1693,13 +1719,91 @@ function planHTML() {
       <button class="ibtn" data-a="planWeek" data-d="1" aria-label="Nächste Woche">${ic('right')}</button>
       ${S.planWeek ? `<button class="btn sm ghost" data-a="planWeek" data-d="0">Diese Woche</button>` : ''}</div>
     ${S.meLocal ? `<div class="note">${ic('bell')}<div>Dein Wochenplan wird in diesem Browser gespeichert.</div></div>` : ''}
+    ${all.length ? `<p class="hint phint">${ic('grip')} Gerichte am Griff auf einen anderen Tag ziehen · ${ic('swap')} tauscht ganze Tage</p>` : ''}
     <div class="pdays">${days.map(d => { const k = dkey(d), items = planOf(k), past = k < today;
-      return `<section class="pday ${k === today ? 'today' : ''} ${past ? 'past' : ''}">
-        <div class="pdh"><b>${WD[wdIdx(d)]}</b><small>${dlabel(d)}</small>${k === today ? '<span class="pill">Heute</span>' : ''}</div>
+      return `<section class="pday ${k === today ? 'today' : ''} ${past ? 'past' : ''}" data-pdk="${k}">
+        <div class="pdh"><b>${WD[wdIdx(d)]}</b><small>${dlabel(d)}</small>${k === today ? '<span class="pill">Heute</span>' : ''}${items.length ? `<button class="pswap" data-drag="day" data-day="${k}" data-a="planSwap" title="Tag tauschen – antippen oder auf einen anderen Tag ziehen" aria-label="${WD[wdIdx(d)]} mit anderem Tag tauschen">${ic('swap')}</button>` : ''}</div>
         ${items.map(e => entry(k, e)).join('')}
         <button class="padd" data-a="planAdd" data-day="${k}">${ic('plus')}${items.length ? 'Noch etwas' : 'Gericht eintragen'}</button></section>`; }).join('')}</div>
   </div>`;
 }
+
+function planMove(fromK, ek, toK, idx) {
+  const item = planOf(fromK).find(e => e.k === ek); if (!item) return;
+  const plan = { ...(S.me.plan || {}) };
+  plan[fromK] = planOf(fromK).filter(e => e.k !== ek);
+  const tgt = (fromK === toK ? plan[fromK] : planOf(toK)).slice();
+  tgt.splice(Math.max(0, Math.min(idx == null ? tgt.length : idx, tgt.length)), 0, item);
+  plan[toK] = tgt;
+  S.me.plan = plan; saveMe(); render();
+  if (fromK !== toK) toast(`Auf ${dayName(toK)} verschoben`);
+}
+function planSwapDays(a, b) {
+  if (a === b) return;
+  const A = planOf(a), B = planOf(b);
+  S.me.plan = { ...(S.me.plan || {}), [a]: B, [b]: A }; saveMe(); render();
+  toast(`${dayName(a)} und ${dayName(b)} getauscht`);
+}
+function planSwapSheet(k) {
+  const mon = weekStart(S.planWeek), today = dkey(new Date());
+  const days = [...Array(14)].map((_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return d; }).filter(d => dkey(d) !== k);
+  const lbl = d => { const it = planOf(dkey(d)); return it.length === 1 ? ((it[0].id ? (findRecipe(it[0].id) || {}).title : it[0].text) || '1 geplant') : it.length ? it.length + ' geplant' : 'frei'; };
+  sheet(`<h2>Tag tauschen</h2><p class="lead">Alles von ${esc(dayName(k))} tauscht mit dem Tag, den du wählst.</p>
+    <div class="pdgrid">${days.map(d => `<button class="pdbtn ${dkey(d) < today ? 'past' : ''}" data-swapto="${dkey(d)}"><b>${WD[wdIdx(d)].slice(0, 2)}</b><small>${dlabel(d)}</small><i class="${planOf(dkey(d)).length ? '' : 'free'}">${esc(lbl(d))}</i></button>`).join('')}</div>
+    <div class="sacts"><button class="btn ghost" data-a="close">Abbrechen</button></div>`);
+  $('#layer').querySelectorAll('[data-swapto]').forEach(b => b.onclick = () => { closeSheet(); planSwapDays(k, b.dataset.swapto); });
+}
+/* Ziehen & Ablegen im Wochenplan – mit Maus und Finger */
+let PD = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('[data-drag]'); if (!h || route().v !== 'plan' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const src = h.dataset.drag === 'item' ? h.closest('.pitem') : h.closest('.pday');
+  PD = { kind: h.dataset.drag, day: h.dataset.day, k: h.dataset.k, x: e.clientX, y: e.clientY, h, src, on: false, id: e.pointerId };
+  if (h.dataset.drag === 'item') e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!PD || e.pointerId !== PD.id) return;
+  if (!PD.on) {
+    if (Math.hypot(e.clientX - PD.x, e.clientY - PD.y) < 8) return;
+    PD.on = true;
+    const r = PD.src.getBoundingClientRect(), g = PD.kind === 'item' ? PD.src.cloneNode(true) : document.createElement('div');
+    if (PD.kind === 'day') { g.className = 'pghost-day'; g.innerHTML = `${ic('swap')}<b>${esc(dayName(PD.day))}</b><span>${planOf(PD.day).length} ${planOf(PD.day).length === 1 ? 'Gericht' : 'Gerichte'}</span>`; }
+    g.classList.add('pghost'); g.style.width = (PD.kind === 'item' ? r.width : 220) + 'px';
+    PD.dx = PD.kind === 'item' ? e.clientX - r.left : 30; PD.dy = PD.kind === 'item' ? e.clientY - r.top : 24;
+    document.body.appendChild(g); PD.g = g; PD.src.classList.add('pdragging'); document.body.classList.add('pdrag');
+    try { PD.h.setPointerCapture(e.pointerId); } catch {}
+  }
+  e.preventDefault();
+  PD.g.style.transform = `translate(${e.clientX - PD.dx}px, ${e.clientY - PD.dy}px)`;
+  const under = document.elementFromPoint(e.clientX, e.clientY), day = under && under.closest('.pday');
+  document.querySelectorAll('.pday.pover').forEach(d => d !== day && d.classList.remove('pover'));
+  document.querySelectorAll('.pmark').forEach(m => m.remove());
+  PD.to = null; PD.idx = null;
+  if (day) {
+    day.classList.add('pover'); PD.to = day.dataset.pdk;
+    if (PD.kind === 'item') {
+      const items = [...day.querySelectorAll('.pitem')].filter(x => x !== PD.src);
+      let idx = items.length; for (let i = 0; i < items.length; i++) { const b = items[i].getBoundingClientRect(); if (e.clientY < b.top + b.height / 2) { idx = i; break; } }
+      PD.idx = idx; const m = document.createElement('div'); m.className = 'pmark';
+      if (items[idx]) items[idx].before(m); else (items[items.length - 1] ? items[items.length - 1].after(m) : day.querySelector('.pdh').after(m));
+    }
+  }
+  if (e.clientY < 70) window.scrollBy(0, -14); else if (e.clientY > innerHeight - 90) window.scrollBy(0, 14);
+}, { passive: false });
+const pdEnd = e => {
+  if (!PD || (e && e.pointerId !== PD.id)) return;
+  const d = PD; PD = null;
+  if (!d.on) return;
+  d.g.remove(); d.src.classList.remove('pdragging'); document.body.classList.remove('pdrag');
+  document.querySelectorAll('.pday.pover').forEach(x => x.classList.remove('pover')); document.querySelectorAll('.pmark').forEach(m => m.remove());
+  d.h.dataset.justDragged = '1'; setTimeout(() => { if (d.h) delete d.h.dataset.justDragged; }, 50);
+  if (e && e.type === 'pointercancel') return;
+  if (!d.to) return;
+  if (d.kind === 'item') { const items = planOf(d.to).filter(x => x.k !== d.k); planMove(d.day, d.k, d.to, d.idx == null ? items.length : d.idx); }
+  else if (d.to !== d.day) planSwapDays(d.day, d.to);
+};
+document.addEventListener('pointerup', pdEnd); document.addEventListener('pointercancel', pdEnd);
+document.addEventListener('click', e => { const h = e.target.closest('[data-drag]'); if (h && h.dataset.justDragged) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 function planPicker(k) {
   let q = '';
@@ -1747,8 +1851,9 @@ function planPicker(k) {
 
 function planDaySheet(r) {
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
-  const btn = (d, i) => { const k = dkey(d), n = planOf(k).length;
-    return `<button class="pdbtn" data-pday="${k}"><b>${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : WD[wdIdx(d)].slice(0, 2)}</b><small>${dlabel(d)}</small>${n ? `<i>${n} geplant</i>` : ''}</button>`; };
+  const btn = (d, i) => { const k = dkey(d), items = planOf(k), n = items.length;
+    const one = n === 1 ? (items[0].id ? (findRecipe(items[0].id) || {}).title : items[0].text) || '1 geplant' : '';
+    return `<button class="pdbtn" data-pday="${k}"><b>${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : WD[wdIdx(d)].slice(0, 2)}</b><small>${dlabel(d)}</small>${n ? `<i${n === 1 ? ` title="${esc(one)}"` : ''}>${n === 1 ? esc(one) : n + ' geplant'}</i>` : ''}</button>`; };
   sheet(`<h2>Wann gibt's das?</h2><p class="lead">„${esc(r.title)}“ in den Wochenplan eintragen.</p>
     <div class="pdgrid">${days.map(btn).join('')}</div>
     <div class="sacts"><button class="btn ghost" data-a="close">Abbrechen</button></div>`);
@@ -2237,8 +2342,8 @@ function tourSteps() {
   }
   steps.push({ target: () => vis('#main .people', '#tabbar [data-to=""]', '#dnav [data-to=""]'), ill: `<div class="tl-fan">${[1, 2, 0].map(i => `<div>${ph(i)}</div>`).join('')}</div>`,
     h: 'Was kochen die anderen?',
-    p: `Auf der Startseite siehst du die Rezepte aller Mitglieder. Tippst du oben auf ein Profilbild, siehst du nur die Gerichte dieser Person – unter <b>Abos</b> alles von den Leuten, denen du folgst. Die Suche findet Gerichte, Zutaten und Personen.` });
-  if (S.canPost) steps.push({ target: () => vis('#tabPlus', '#main .hero [data-a="new"]'),
+    p: `Auf der Startseite siehst du die Rezepte aller Mitglieder. Wem du folgst, der taucht oben mit Profilbild auf – ein Tipp zeigt nur dessen Gerichte, unter <b>Abos</b> alles von deinen Leuten. Neue Leute findest du über die Suche oder über ihre Rezepte.` });
+  if (S.canPost) steps.push({ target: () => vis('#tabPlus', '#main .hero [data-a="add"]'),
     ill: `<div class="tl-opts"><div>${ic('edit')}Selbst eintippen<small>Zutaten, Schritte, Foto</small></div><div>${ic('image')}Foto oder Text<small>Foto, PDF, Word oder Screenshot</small></div></div>`,
     h: 'Eigene Rezepte anlegen',
     p: `Tipp auf die <b>Kochmütze</b>. Du kannst ein Rezept abtippen oder einfach eine Kochbuchseite fotografieren, ein PDF oder Word-Dokument hochladen, einen Screenshot machen oder Text einfügen. Zutaten, Mengen und Schritte trägt die App dann selbst ein.<span class="tnote">${ic('heart')}<span><b>Bitte fair bleiben:</b> Übernimm fremde Rezepte nicht eins zu eins. Mach dein eigenes daraus – mit deinen Mengen, deinen Tricks, deinen Worten und deinen Fotos.</span></span>` });
@@ -2836,7 +2941,7 @@ Regeln:
 - "unit" nur eine dieser Einheiten oder "": g, kg, ml, l, EL, TL, Prise, Stk, Bund, Dose, Pck, Tasse, Zehe, Scheibe, Zweig, Handvoll, Becher, Glas, Msp. Mengen wie "1/2" als 0.5. Bereiche wie "2-3" als amount 2, amountMax 3.
 - "group" für Abschnitte wie "Für den Teig", sonst "".
 - "steps": jeder Schritt ein klarer, vollständiger Satz oder kurzer Absatz, Zeitangaben ausgeschrieben (z. B. "20 Minuten").
-- "tags": 2–5 kurze Stichworte (z. B. vegetarisch, schnell, Ofengericht).
+- "tags": 2–5 kurze Stichworte (z. B. vegetarisch, schnell, Ofengericht). Wird das Gericht in der Heißluftfritteuse zubereitet, gehört immer der Tag "Airfryer" dazu.
 - Fehlende Angaben: null bzw. "". Nichts erfinden außer description und tags.${blobs.length ? `
 - "dishPhoto": Nummer des Fotos (1 bis ${blobs.length}), auf dem das fertige Gericht appetitlich zu sehen ist – auch wenn es nur ein Teil einer Kochbuchseite ist. null, wenn kein Foto das Gericht zeigt (z. B. nur Text, Handschrift, Zutaten oder Verpackung).
 - "dishBox": Wenn das Gericht nur einen Teil dieses Fotos einnimmt (z. B. Bild neben dem Rezepttext), dessen Ausschnitt als [links, oben, rechts, unten] in Anteilen von 0 bis 1. Sonst null.` : ''}${S.kiRegeln && S.kiRegeln.trim() ? `
@@ -3000,9 +3105,11 @@ document.addEventListener('click', async e => {
     case 'nav': if ($('#layer').innerHTML) closeSheet(); if (S.editing && !(await ask('Änderungen verwerfen?', 'Deine Eingaben in diesem Rezept gehen verloren.', 'Verwerfen', true))) return; S.editing = null; go(el.dataset.to); break;
     case 'fav': { e.stopPropagation(); const f = S.me.fav; S.me.fav = f.includes(id) ? f.filter(x => x !== id) : [...f, id]; saveMe(); render(); break; }
     case 'cat': S.filter.cat = el.dataset.cat; render(); break;
+    case 'tagf': S.filter.tag = S.filter.tag === el.dataset.tag ? '' : el.dataset.tag; render(); break;
     case 'random': surprise(); break;
     case 'planAdd': planPicker(el.dataset.day); break;
     case 'planRm': planRemove(el.dataset.day, el.dataset.k); break;
+    case 'planSwap': planSwapSheet(el.dataset.day); break;
     case 'planWeek': S.planWeek = +el.dataset.d === 0 ? 0 : S.planWeek + (+el.dataset.d); render(); break;
     case 'planCopy': copyText(planWeekText(), 'Wochenplan'); break;
     case 'planShop': planToShop(); break;
@@ -3127,6 +3234,21 @@ document.addEventListener('change', async e => {
   if (error) { e.target.checked = !v; return toast('Das hat nicht geklappt (' + error.message + ').'); }
   S.pruefen = v; render(); toast(v ? 'Neue Rezepte werden ab jetzt geprüft' : 'Neue Rezepte erscheinen ab jetzt sofort');
 });
+async function nameFree(n) {
+  if (!sb) return true;
+  const { data, error } = await sb.rpc('name_frei', { n });
+  return error ? true : data !== false;
+}
+// Live-Hinweis beim Tippen des Namens (Registrierung, Einladung, Profil)
+let nameChk = null;
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.matches('#loginForm [name=name], #nameIn')) return;
+  clearTimeout(nameChk); const v = el.value.trim();
+  let hint = el.parentElement.querySelector('.namehint'); if (!hint) { hint = document.createElement('small'); hint.className = 'namehint'; el.insertAdjacentElement('afterend', hint); }
+  hint.textContent = ''; hint.classList.remove('bad');
+  if (v.length < 2 || (el.id === 'nameIn' && v.toLowerCase() === String(S.myName || '').trim().toLowerCase())) return;
+  nameChk = setTimeout(async () => { if (el.value.trim() !== v) return; const ok = await nameFree(v); if (el.value.trim() !== v) return; hint.textContent = ok ? '' : 'Benutzername schon vergeben'; hint.classList.toggle('bad', !ok); }, 400);
+});
 document.addEventListener('submit', async e => {
   if (e.target.id === 'loginForm') {
     e.preventDefault(); const fd = new FormData(e.target), btn = $('#loginBtn'), err = $('#loginErr'), m = e.target.dataset.mode, label = btn.textContent;
@@ -3139,6 +3261,8 @@ document.addEventListener('submit', async e => {
       await startSession(data.session); return;
     }
     if (m === 'signup') {
+      const nm = String(fd.get('name') || '').trim();
+      if (nm && !(await nameFree(nm))) { fail('Der Name „' + nm + '“ ist schon vergeben – nimm bitte einen anderen.'); const ni = e.target.querySelector('[name=name]'); if (ni) ni.focus(); return; }
       const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name: String(fd.get('name') || '').trim() }, emailRedirectTo: back } });
       if (error) return fail(/registered|exists/i.test(error.message) ? 'Mit dieser E-Mail gibt es schon ein Konto – melde dich an.' : /signups? not allowed|disabled/i.test(error.message) ? 'Die Registrierung ist gerade geschlossen.' : error.message);
       if (data.session) { await startSession(data.session); return; }
@@ -3151,6 +3275,7 @@ document.addEventListener('submit', async e => {
     }
     if (m === 'invite') {
       const name = String(fd.get('name') || '').trim().slice(0, 40);
+      if (name && !(await nameFree(name))) return fail('Der Name „' + name + '“ ist schon vergeben – nimm bitte einen anderen.');
       const { data: u, error } = await sb.auth.updateUser({ password, data: { name } });
       if (error) return fail(/weak|short|least/i.test(error.message) ? 'Das Passwort ist zu kurz oder zu einfach.' : error.message);
       if (name && u && u.user) await sb.from('profiles').update({ name }).eq('id', u.user.id);
@@ -3187,10 +3312,11 @@ document.addEventListener('submit', async e => {
     const { error } = await sb.from('app_settings').update({ ki_regeln: v }).eq('id', 1);
     if (error) return toast('Das hat nicht geklappt (' + error.message + ').'); S.kiRegeln = v; toast(v ? 'Regeln gespeichert – gelten ab der nächsten Erkennung' : 'Regeln entfernt'); return; }
   if (e.target.id === 'nameForm') { e.preventDefault(); const n = $('#nameIn').value.trim().slice(0, 40); if (!n) return;
+    if (n.toLowerCase() !== String(S.myName || '').trim().toLowerCase() && !(await nameFree(n))) { toast('Der Name „' + n + '“ ist schon vergeben.'); $('#nameIn').focus(); return; }
     const bi = $('#bioIn'), patch = { name: n }; if (bi) patch.bio = bi.value.trim().slice(0, 300);
     let { error } = await sb.from('profiles').update(patch).eq('id', S.uid);
     if (error && 'bio' in patch && /bio/.test(error.message || '')) { delete patch.bio; ({ error } = await sb.from('profiles').update(patch).eq('id', S.uid)); if (!error) toast('Profiltext braucht das neue Datenbank-Skript'); }
-    if (error) return toast('Profil konnte nicht gespeichert werden.'); S.myName = n; if (!error) toast('Profil gespeichert'); closeSheet(); loadAll(); return; }
+    if (error) return toast(/duplicate|einmalig|unique/i.test(error.message || '') ? 'Der Name ist schon vergeben.' : 'Profil konnte nicht gespeichert werden.'); S.myName = n; if (!error) toast('Profil gespeichert'); closeSheet(); loadAll(); return; }
   if (e.target.id === 'cForm') { e.preventDefault(); const rid = e.target.dataset.id, t = $('#cIn').value.trim().slice(0, 1000), ph = S.cPhoto && S.cPhoto.rid === rid ? S.cPhoto : null;
     if ((!t && !ph) || !S.uid || !sb) return;
     const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
